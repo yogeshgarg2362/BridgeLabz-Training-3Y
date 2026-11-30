@@ -1,0 +1,724 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Assignment 8 - JavaScript OOP</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    margin: 0;
+    padding: 20px;
+    color: #1e293b;
+}
+
+header {
+    background: #172554;
+    color: white;
+    text-align: center;
+    padding: 25px;
+    border-radius: 10px;
+}
+
+.container {
+    max-width: 1000px;
+    margin: auto;
+}
+
+section {
+    background: white;
+    padding: 20px;
+    margin: 20px 0;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px #0001;
+}
+
+h2 {
+    color: #2563eb;
+}
+
+button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    margin: 5px;
+}
+
+button:hover {
+    background: #1e40af;
+}
+
+.output {
+    background: #0f172a;
+    color: #4ade80;
+    padding: 15px;
+    border-radius: 6px;
+    margin-top: 12px;
+    min-height: 30px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-family: monospace;
+}
+
+.runAll {
+    background: #15803d;
+    padding: 13px 25px;
+    font-size: 16px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>JavaScript Assignment 8</h1>
+    <p>Object Oriented Programming (OOP)</p>
+    <button class="runAll" onclick="runAll()">Run All Questions</button>
+</header>
+
+<div class="container">
+
+<!-- Q1 -->
+<section>
+<h2>Q1. Student Result Processing</h2>
+<p>Calculate student average marks and grades using reduce().</p>
+<button onclick="runQ1()">Run Q1</button>
+<div class="output" id="out1"></div>
+</section>
+
+<!-- Q2 -->
+<section>
+<h2>Q2. Online Food Ordering</h2>
+<p>Calculate food bill using map(), reduce() and error handling.</p>
+<button onclick="runQ2()">Run Q2</button>
+<div class="output" id="out2"></div>
+</section>
+
+<!-- Q3 -->
+<section>
+<h2>Q3. Product Discount System</h2>
+<p>Use constructor function and prototype method.</p>
+<button onclick="runQ3()">Run Q3</button>
+<div class="output" id="out3"></div>
+</section>
+
+<!-- Q4 -->
+<section>
+<h2>Q4. Employee Inheritance</h2>
+<p>Demonstrate inheritance and runtime polymorphism.</p>
+<button onclick="runQ4()">Run Q4</button>
+<div class="output" id="out4"></div>
+</section>
+
+<!-- Q5 -->
+<section>
+<h2>Q5. Ride Sharing Application</h2>
+<p>Calculate trip fare and handle invalid distance.</p>
+<button onclick="runQ5()">Run Q5</button>
+<div class="output" id="out5"></div>
+</section>
+
+<!-- Q6 -->
+<section>
+<h2>Q6. E-Commerce Inventory System</h2>
+<p>Use filter(), sort() and reduce() on products.</p>
+<button onclick="runQ6()">Run Q6</button>
+<div class="output" id="out6"></div>
+</section>
+
+<!-- Q7 -->
+<section>
+<h2>Q7. Banking Application</h2>
+<p>Demonstrate private fields, deposit and withdrawal.</p>
+<button onclick="runQ7()">Run Q7</button>
+<div class="output" id="out7"></div>
+</section>
+
+<!-- Q8 -->
+<section>
+<h2>Q8. Movie Ticket Booking System</h2>
+<p>Demonstrate inheritance and prototype chain.</p>
+<button onclick="runQ8()">Run Q8</button>
+<div class="output" id="out8"></div>
+</section>
+
+<!-- Q9 -->
+<section>
+<h2>Q9. Fitness App Analytics</h2>
+<p>Analyze workout data using filter(), reduce() and map().</p>
+<button onclick="runQ9()">Run Q9</button>
+<div class="output" id="out9"></div>
+</section>
+
+</div>
+
+<script>
+
+// Helper function to display output
+
+function print(id, message) {
+    document.getElementById(id).textContent += message + "\n";
+}
+
+function clearOutput(id) {
+    document.getElementById(id).textContent = "";
+}
+
+
+// ======================================
+// Q1. STUDENT RESULT PROCESSING
+// ======================================
+
+class Student {
+    constructor(name, marks) {
+        this.name = name;
+        this.marks = marks;
+    }
+
+    calculateAverage() {
+        return this.marks.reduce((total, mark) => total + mark, 0)
+               / this.marks.length;
+    }
+
+    getGrade() {
+        let average = this.calculateAverage();
+
+        if (average >= 80) return "A";
+        if (average >= 60) return "B";
+        if (average >= 40) return "C";
+        return "F";
+    }
+}
+
+function runQ1() {
+    clearOutput("out1");
+
+    const students = [
+        new Student("Rahul", [85, 90, 80]),
+        new Student("Amit", [65, 70, 60]),
+        new Student("Priya", [30, 35, 40])
+    ];
+
+    students.forEach(student => {
+        print("out1", "Name: " + student.name);
+        print("out1", "Average: " + student.calculateAverage().toFixed(2));
+        print("out1", "Grade: " + student.getGrade());
+        print("out1", "------------------");
+    });
+}
+
+
+// ======================================
+// Q2. ONLINE FOOD ORDERING
+// ======================================
+
+const menu = [
+    { name: "Pizza", price: 250 },
+    { name: "Burger", price: 120 },
+    { name: "Pasta", price: 180 },
+    { name: "Sandwich", price: 100 }
+];
+
+function calculateBill(orderItems) {
+
+    // Find prices using map()
+    const prices = orderItems.map(item => {
+        const food = menu.find(m => m.name === item);
+
+        if (!food) {
+            throw new Error("Invalid food item: " + item);
+        }
+
+        return food.price;
+    });
+
+    // Calculate total using reduce()
+    return prices.reduce((total, price) => total + price, 0);
+}
+
+function runQ2() {
+    clearOutput("out2");
+
+    try {
+        const order = ["Pizza", "Burger", "Pasta"];
+
+        print("out2", "Order: " + order.join(", "));
+
+        const total = calculateBill(order);
+
+        print("out2", "Total Bill: Rs. " + total);
+
+    } catch (error) {
+        print("out2", "Error: " + error.message);
+    }
+
+    // Test invalid item
+    try {
+        calculateBill(["Pizza", "Ice Cream"]);
+    } catch (error) {
+        print("out2", "Invalid order test: " + error.message);
+    }
+}
+
+
+// ======================================
+// Q3. PRODUCT DISCOUNT SYSTEM
+// ======================================
+
+// Constructor function
+function Product(name, price) {
+    this.name = name;
+    this.price = price;
+}
+
+// Prototype method
+Product.prototype.applyDiscount = function(percent) {
+    return this.price - (this.price * percent / 100);
+};
+
+function runQ3() {
+    clearOutput("out3");
+
+    const p1 = new Product("Laptop", 50000);
+    const p2 = new Product("Mobile", 20000);
+    const p3 = new Product("Headphones", 3000);
+
+    const products = [
+        { product: p1, discount: 10 },
+        { product: p2, discount: 15 },
+        { product: p3, discount: 20 }
+    ];
+
+    products.forEach(item => {
+        print("out3", "Product: " + item.product.name);
+        print("out3", "Original Price: Rs. " + item.product.price);
+        print("out3", "Discount: " + item.discount + "%");
+        print("out3", "Final Price: Rs. " +
+            item.product.applyDiscount(item.discount));
+        print("out3", "------------------");
+    });
+
+    print("out3", "Abstraction: The applyDiscount() method");
+    print("out3", "hides the discount calculation details.");
+}
+
+
+// ======================================
+// Q4. EMPLOYEE INHERITANCE
+// ======================================
+
+class Employee {
+    constructor(name, department) {
+        this.name = name;
+        this.department = department;
+    }
+
+    work() {
+        return this.name + " is doing general work.";
+    }
+}
+
+class Manager extends Employee {
+
+    // Method overriding
+    work() {
+        return this.name + " is managing the team.";
+    }
+}
+
+function runQ4() {
+    clearOutput("out4");
+
+    const emp = new Employee("Rahul", "IT");
+    const manager = new Manager("Amit", "Management");
+
+    print("out4", emp.work());
+    print("out4", manager.work());
+
+    print("out4", "Employee Department: " + emp.department);
+    print("out4", "Manager Department: " + manager.department);
+
+    print("out4", "Runtime Polymorphism: Same work() method");
+    print("out4", "produces different outputs for different objects.");
+}
+
+
+// ======================================
+// Q5. RIDE SHARING APPLICATION
+// ======================================
+
+class User {
+    constructor(name, rating) {
+        this.name = name;
+        this.rating = rating;
+    }
+}
+
+class Driver extends User {
+    constructor(name, rating, vehicle) {
+        super(name, rating);
+        this.vehicle = vehicle;
+    }
+}
+
+class Trip {
+    constructor(fromLocation, toLocation, distance) {
+        this.fromLocation = fromLocation;
+        this.toLocation = toLocation;
+        this.distance = distance;
+    }
+
+    calculateFare() {
+        if (
+            this.distance === undefined ||
+            this.distance === null ||
+            !Number.isFinite(this.distance) ||
+            this.distance < 0
+        ) {
+            throw new Error("Invalid trip distance");
+        }
+
+        const ratePerKm = 15;
+
+        return this.distance * ratePerKm;
+    }
+}
+
+function runQ5() {
+    clearOutput("out5");
+
+    const driver = new Driver("Rahul", 4.8, "Car");
+
+    print("out5", "Driver: " + driver.name);
+    print("out5", "Rating: " + driver.rating);
+    print("out5", "Vehicle: " + driver.vehicle);
+
+    try {
+        const trip = new Trip("Mathura", "Agra", 60);
+
+        print("out5", "From: " + trip.fromLocation);
+        print("out5", "To: " + trip.toLocation);
+        print("out5", "Distance: " + trip.distance + " km");
+        print("out5", "Fare: Rs. " + trip.calculateFare());
+
+    } catch (error) {
+        print("out5", "Error: " + error.message);
+    }
+
+    // Invalid distance test
+    try {
+        const invalidTrip = new Trip("Delhi", "Agra", -10);
+        invalidTrip.calculateFare();
+    } catch (error) {
+        print("out5", "Invalid trip: " + error.message);
+    }
+}
+
+
+// ======================================
+// Q6. E-COMMERCE INVENTORY SYSTEM
+// ======================================
+
+const inventory = [
+    { id: 1, name: "Laptop", category: "Electronics", price: 50000, stock: 5 },
+    { id: 2, name: "Mobile", category: "Electronics", price: 20000, stock: 2 },
+    { id: 3, name: "Chair", category: "Furniture", price: 3000, stock: 15 },
+    { id: 4, name: "Table", category: "Furniture", price: 5000, stock: 3 },
+    { id: 5, name: "Keyboard", category: "Electronics", price: 1000, stock: 20 }
+];
+
+// Filter low stock products
+function getLowStockProducts() {
+    return inventory.filter(product => product.stock < 5);
+}
+
+// Sort products by price
+function sortProductsByPrice() {
+    return [...inventory].sort((a, b) => a.price - b.price);
+}
+
+// Calculate total inventory value
+function calculateTotalInventoryValue() {
+    return inventory.reduce(
+        (total, product) => total + product.price * product.stock,
+        0
+    );
+}
+
+// Group products by category
+function groupByCategory() {
+    return inventory.reduce((groups, product) => {
+
+        const category = product.category;
+
+        if (!groups[category]) {
+            groups[category] = [];
+        }
+
+        groups[category].push(product.name);
+
+        return groups;
+
+    }, {});
+}
+
+function runQ6() {
+    clearOutput("out6");
+
+    print("out6", "LOW STOCK PRODUCTS:");
+
+    getLowStockProducts().forEach(product => {
+        print("out6", product.name + " - Stock: " + product.stock);
+    });
+
+    print("out6", "\nPRODUCTS SORTED BY PRICE:");
+
+    sortProductsByPrice().forEach(product => {
+        print("out6", product.name + " - Rs. " + product.price);
+    });
+
+    print("out6", "\nTOTAL INVENTORY VALUE:");
+
+    print("out6", "Rs. " + calculateTotalInventoryValue());
+
+    print("out6", "\nPRODUCTS GROUPED BY CATEGORY:");
+
+    const groups = groupByCategory();
+
+    for (const category in groups) {
+        print("out6", category + ": " + groups[category].join(", "));
+    }
+}
+
+
+// ======================================
+// Q7. BANKING APPLICATION
+// ======================================
+
+class BankAccount {
+
+    // Private field
+    #balance;
+
+    constructor(balance) {
+        this.#balance = balance;
+    }
+
+    deposit(amount) {
+        if (!Number.isFinite(amount) || amount <= 0) {
+            throw new Error("Deposit amount must be positive");
+        }
+
+        this.#balance += amount;
+    }
+
+    withdraw(amount) {
+        if (!Number.isFinite(amount) || amount <= 0) {
+            throw new Error("Withdrawal amount must be positive");
+        }
+
+        if (amount > this.#balance) {
+            throw new Error("Insufficient balance");
+        }
+
+        this.#balance -= amount;
+    }
+
+    getBalance() {
+        return this.#balance;
+    }
+}
+
+function runQ7() {
+    clearOutput("out7");
+
+    const account = new BankAccount(10000);
+
+    print("out7", "Initial Balance: Rs. " + account.getBalance());
+
+    try {
+        account.deposit(5000);
+
+        print("out7", "After Deposit: Rs. " + account.getBalance());
+
+        account.withdraw(2000);
+
+        print("out7", "After Withdrawal: Rs. " + account.getBalance());
+
+    } catch (error) {
+        print("out7", "Error: " + error.message);
+    }
+
+    // Invalid withdrawal
+    try {
+        account.withdraw(50000);
+    } catch (error) {
+        print("out7", "Invalid Withdrawal: " + error.message);
+    }
+
+    print("out7", "Final Balance: Rs. " + account.getBalance());
+}
+
+
+// ======================================
+// Q8. MOVIE TICKET BOOKING
+// ======================================
+
+class MovieTicket {
+    constructor(movieName, seatNo, price) {
+        this.movieName = movieName;
+        this.seatNo = seatNo;
+        this.price = price;
+    }
+}
+
+// Prototype method
+MovieTicket.prototype.printTicket = function() {
+    return "Movie: " + this.movieName +
+           "\nSeat: " + this.seatNo +
+           "\nPrice: Rs. " + this.price;
+};
+
+class OnlineTicket extends MovieTicket {
+    constructor(movieName, seatNo, price, convenienceFee) {
+        super(movieName, seatNo, price);
+        this.convenienceFee = convenienceFee;
+    }
+
+    getTotalAmount() {
+        return this.price + this.convenienceFee;
+    }
+}
+
+function runQ8() {
+    clearOutput("out8");
+
+    const ticket = new OnlineTicket(
+        "Avengers",
+        "A12",
+        250,
+        30
+    );
+
+    print("out8", ticket.printTicket());
+
+    print("out8", "Convenience Fee: Rs. " +
+        ticket.convenienceFee);
+
+    print("out8", "Total Amount: Rs. " +
+        ticket.getTotalAmount());
+
+    print("out8", "\nPrototype chain: " +
+        (ticket instanceof MovieTicket));
+
+    print("out8", "OnlineTicket inherits printTicket()");
+    print("out8", "from MovieTicket.prototype.");
+}
+
+
+// ======================================
+// Q9. FITNESS APP ANALYTICS
+// ======================================
+
+const workoutData = [
+    { user: "A", steps: 8000, calories: 300 },
+    { user: "B", steps: 12000, calories: 500 },
+    { user: "C", steps: 4000, calories: 200 }
+];
+
+class FitnessAnalytics {
+
+    constructor(data) {
+        if (!Array.isArray(data) || data.length === 0) {
+            throw new Error("Workout dataset cannot be empty");
+        }
+
+        this.data = data;
+    }
+
+    // Get active users using filter()
+    getActiveUsers() {
+        return this.data.filter(user => user.steps > 7000);
+    }
+
+    // Calculate average calories using reduce()
+    getAverageCalories() {
+        const total = this.data.reduce(
+            (sum, user) => sum + user.calories,
+            0
+        );
+
+        return total / this.data.length;
+    }
+
+    // Format messages using map()
+    getUserSummary() {
+        return this.data.map(user =>
+            user.user + " walked " + user.steps +
+            " steps and burned " + user.calories + " calories."
+        );
+    }
+}
+
+function runQ9() {
+    clearOutput("out9");
+
+    try {
+        const fitness = new FitnessAnalytics(workoutData);
+
+        print("out9", "ACTIVE USERS:");
+
+        fitness.getActiveUsers().forEach(user => {
+            print("out9", "User: " + user.user +
+                ", Steps: " + user.steps);
+        });
+
+        print("out9", "\nAVERAGE CALORIES:");
+
+        print("out9", fitness.getAverageCalories());
+
+        print("out9", "\nUSER SUMMARY:");
+
+        fitness.getUserSummary().forEach(summary => {
+            print("out9", summary);
+        });
+
+    } catch (error) {
+        print("out9", "Error: " + error.message);
+    }
+
+    // Test empty dataset
+    try {
+        new FitnessAnalytics([]);
+    } catch (error) {
+        print("out9", "\nEmpty dataset test: " + error.message);
+    }
+}
+
+
+// ======================================
+// RUN ALL QUESTIONS
+// ======================================
+
+function runAll() {
+    runQ1();
+    runQ2();
+    runQ3();
+    runQ4();
+    runQ5();
+    runQ6();
+    runQ7();
+    runQ8();
+    runQ9();
+}
+
+</script>
+
+</body>
+</html>
