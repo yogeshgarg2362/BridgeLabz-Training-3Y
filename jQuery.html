@@ -1,0 +1,804 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>jQuery Assignment 9</title>
+
+<!-- Two jQuery versions for Q9 -->
+<script src="https://code.jquery.com/jquery-1.12.4.min.js"></script>
+<script>
+    var jq1 = jQuery.noConflict(true);
+</script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+    var jq2 = jQuery.noConflict(true);
+</script>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 20px;
+        background: #f4f4f4;
+    }
+
+    section {
+        background: white;
+        padding: 18px;
+        margin-bottom: 20px;
+        border-radius: 8px;
+    }
+
+    h2 { color: #174ea6; }
+
+    button {
+        padding: 8px 12px;
+        margin: 5px;
+        cursor: pointer;
+    }
+
+    .product, .employee, .course, .post, .banner, .faq-item {
+        padding: 12px;
+        margin: 8px 0;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+    }
+
+    .highlight, .selected {
+        background: #fff2a8;
+        border: 2px solid orange;
+    }
+
+    .details, .answer, .contact {
+        display: none;
+        margin-top: 8px;
+    }
+
+    .discount {
+        background: #ffe0e0;
+    }
+
+    .invalid {
+        border: 2px solid red !important;
+    }
+
+    .success {
+        color: green;
+        font-weight: bold;
+    }
+
+    .error {
+        color: red;
+    }
+
+    .department {
+        border: 1px solid #888;
+        padding: 10px;
+        margin: 10px 0;
+    }
+
+    .active-widget {
+        background: #c8f7c5;
+    }
+
+    .tag {
+        color: #174ea6;
+        font-weight: bold;
+    }
+
+    .modal {
+        display: none;
+        background: #eee;
+        padding: 15px;
+        border: 2px solid #333;
+        margin-top: 10px;
+    }
+</style>
+</head>
+
+<body>
+
+<h1>Assignment 9 - jQuery</h1>
+
+<!-- Q1: Welcome Page Greeting -->
+<section>
+<h2>Q1 - Welcome Page Greeting</h2>
+
+<h3 id="greeting"></h3>
+<p id="welcome">Welcome to our website! We are happy to see you.</p>
+
+<button id="changeGreeting">Change Greeting</button>
+<button id="toggleWelcome">Toggle Welcome</button>
+<button id="greetingAlert">Click Greeting</button>
+
+<script>
+$(document).ready(function() {
+
+    // Display greeting according to current time
+    let hour = new Date().getHours();
+    let message;
+
+    if (hour < 12)
+        message = "Good Morning!";
+    else if (hour < 17)
+        message = "Good Afternoon!";
+    else
+        message = "Good Evening!";
+
+    $("#greeting").text(message);
+
+    // Change greeting to motivational quote
+    $("#changeGreeting").click(function() {
+        $("#greeting").text("Believe in yourself. Never give up!");
+    });
+
+    // Toggle welcome message
+    $("#toggleWelcome").click(function() {
+        $("#welcome").toggle();
+    });
+
+    // Show alert when greeting is clicked
+    $("#greeting").click(function() {
+        alert("Have a wonderful day!");
+    });
+
+});
+</script>
+</section>
+
+
+<!-- Q2: Product Highlight -->
+<section>
+<h2>Q2 - Product Highlight</h2>
+
+<div class="product" data-stock="yes" data-discount="yes">
+    Laptop - ₹50,000
+    <span class="details">16GB RAM, 512GB SSD</span>
+    <button class="favorite">♡ Favorite</button>
+</div>
+
+<div class="product" data-stock="no">
+    Mobile - ₹20,000
+    <span class="details">8GB RAM, 128GB Storage</span>
+    <button class="favorite">♡ Favorite</button>
+</div>
+
+<div class="product" data-stock="yes" data-discount="yes">
+    Headphones - ₹2,000
+    <span class="details">Wireless Bluetooth</span>
+    <button class="favorite">♡ Favorite</button>
+</div>
+
+<div class="product" data-stock="yes">
+    Keyboard - ₹1,500
+    <span class="details">Mechanical Keyboard</span>
+    <button class="favorite">♡ Favorite</button>
+</div>
+
+<div class="product" data-stock="no">
+    Mouse - ₹800
+    <span class="details">Wireless Mouse</span>
+    <button class="favorite">♡ Favorite</button>
+</div>
+
+<script>
+$(document).ready(function() {
+
+    // Attribute selector styles discounted products
+    $('.product[data-discount="yes"]').css("border", "2px solid green");
+
+    // Click product to highlight it
+    $(".product").click(function() {
+        $(this).toggleClass("highlight");
+
+        // Check stock using data attribute
+        if ($(this).attr("data-stock") === "no") {
+            alert("This product is out of stock!");
+        }
+    });
+
+    // Hover displays product details
+    $(".product").hover(
+        function() { $(this).find(".details").show(); },
+        function() { $(this).find(".details").hide(); }
+    );
+
+    // Favorite button toggles selected class
+    $(".favorite").click(function(e) {
+        e.stopPropagation();
+        $(this).closest(".product").toggleClass("selected");
+    });
+
+});
+</script>
+</section>
+
+
+<!-- Q3: Interactive FAQ -->
+<section>
+<h2>Q3 - Interactive FAQ</h2>
+
+<div class="faq-item">
+    <h3 class="question">What is HTML?</h3>
+    <p class="answer">HTML is used to create the structure of web pages.</p>
+    <input type="text" placeholder="Write your question">
+</div>
+
+<div class="faq-item">
+    <h3 class="question">What is CSS?</h3>
+    <p class="answer">CSS is used to style web pages.</p>
+    <input type="text" placeholder="Write your question">
+</div>
+
+<div class="faq-item">
+    <h3 class="question">What is JavaScript?</h3>
+    <p class="answer">JavaScript adds interactivity to websites.</p>
+    <input type="text" placeholder="Write your question">
+</div>
+
+<div class="faq-item">
+    <h3 class="question">What is jQuery?</h3>
+    <p class="answer">jQuery is a JavaScript library.</p>
+    <input type="text" placeholder="Write your question">
+</div>
+
+<div class="faq-item">
+    <h3 class="question">What is Bootstrap?</h3>
+    <p class="answer">Bootstrap is a CSS framework.</p>
+    <input type="text" placeholder="Write your question">
+</div>
+
+<script>
+$(document).ready(function() {
+
+    // Click question to toggle answer
+    $(".question").click(function() {
+        $(this).next(".answer").slideToggle();
+    });
+
+    // Hover changes question color
+    $(".question").hover(
+        function() { $(this).css("color", "red"); },
+        function() { $(this).css("color", "black"); }
+    );
+
+    // Double click collapses all answers
+    $(".question").dblclick(function() {
+        $(".answer").slideUp();
+    });
+
+    // Focus highlights parent question
+    $(".faq-item input").focus(function() {
+        $(this).parent().css("background", "#fff2a8");
+    });
+
+    // Blur resets background
+    $(".faq-item input").blur(function() {
+        $(this).parent().css("background", "white");
+    });
+
+});
+</script>
+</section>
+
+
+<!-- Q4: Special Offer Banner -->
+<section>
+<h2>Q4 - Special Offer Banner</h2>
+
+<div class="banner">Special Offer 1 - 20% Discount</div>
+<div class="banner">Special Offer 2 - Buy One Get One</div>
+<div class="banner">Special Offer 3 - Free Delivery</div>
+
+<button id="hideBanner">Hide First</button>
+<button id="showBanner">Show All</button>
+<button id="slideUp">Slide Up</button>
+<button id="slideDown">Slide Down</button>
+<button id="fadeOut">Fade Out</button>
+<button id="fadeIn">Fade In</button>
+
+<script>
+$(document).ready(function() {
+
+    $("#hideBanner").click(function() {
+        $(".banner:first").hide();
+    });
+
+    $("#showBanner").click(function() {
+        $(".banner").show();
+    });
+
+    $("#slideUp").click(function() {
+        $(".banner").slideUp();
+    });
+
+    $("#slideDown").click(function() {
+        $(".banner").slideDown();
+    });
+
+    $("#fadeOut").click(function() {
+        $(".banner").fadeOut();
+    });
+
+    $("#fadeIn").click(function() {
+        $(".banner").fadeIn();
+    });
+
+    // Automatically rotate banners every 5 seconds
+    let current = 0;
+    let banners = $(".banner");
+
+    banners.hide().eq(0).fadeIn();
+
+    setInterval(function() {
+        banners.eq(current).fadeOut(500);
+
+        current = (current + 1) % banners.length;
+
+        banners.eq(current).fadeIn(500);
+    }, 5000);
+
+});
+</script>
+</section>
+
+
+<!-- Q5: Team Members Directory -->
+<section>
+<h2>Q5 - Team Members Directory</h2>
+
+<button id="randomEmployee">Select Random Employee</button>
+<button id="collapseTeam">Collapse/Expand Team</button>
+
+<div class="department">
+    <h3 class="dept-title">IT Department</h3>
+    <div class="team">
+        <div class="employee">
+            <b class="manager">Manager: Rahul</b>
+            <div class="employee">
+                Employee: Amit
+                <span class="contact">Email: amit@example.com</span>
+            </div>
+            <div class="employee">
+                Employee: Priya
+                <span class="contact">Email: priya@example.com</span>
+            </div>
+        </div>
+        <div class="employee">
+            Employee: Neha
+            <span class="contact">Email: neha@example.com</span>
+        </div>
+    </div>
+</div>
+
+<div class="department">
+    <h3 class="dept-title">HR Department</h3>
+    <div class="team">
+        <div class="employee">
+            <b class="manager">Manager: Ankit</b>
+            <div class="employee">
+                Employee: Riya
+                <span class="contact">Email: riya@example.com</span>
+            </div>
+            <div class="employee">
+                Employee: Mohit
+                <span class="contact">Email: mohit@example.com</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+$(document).ready(function() {
+
+    // Click manager to highlight direct reports
+    $(".manager").click(function() {
+        $(this).siblings(".employee").toggleClass("highlight");
+    });
+
+    // Hover employee to show contact using next()
+    $(".employee").hover(
+        function() { $(this).children(".contact").first().show(); },
+        function() { $(this).children(".contact").first().hide(); }
+    );
+
+    // Click department to change its members' background using children()
+    $(".dept-title").click(function() {
+        $(this).parent().children(".team")
+            .children(".employee").css("background", "#d7f5ff");
+    });
+
+    // Select random employee and highlight sibling employees
+    $("#randomEmployee").click(function() {
+        let employees = $(".employee").filter(function() {
+            return $(this).children(".contact").length > 0;
+        });
+
+        let random = Math.floor(Math.random() * employees.length);
+        let selected = employees.eq(random);
+
+        $(".employee").removeClass("highlight");
+        selected.addClass("highlight");
+        selected.siblings(".employee").addClass("highlight");
+    });
+
+    // Collapse/expand team using parent() and find()
+    $("#collapseTeam").click(function() {
+        $(".team").each(function() {
+            $(this).parent().find(".employee").toggle();
+        });
+    });
+
+});
+</script>
+</section>
+
+
+<!-- Q6: Event Subscription Panel -->
+<section>
+<h2>Q6 - Event Subscription Panel</h2>
+
+<div id="topics">
+    <button class="topic">Technology</button>
+    <button class="topic">Sports</button>
+    <button class="topic">Education</button>
+    <button class="topic">Business</button>
+    <button class="topic">Science</button>
+</div>
+
+<input type="text" id="newTopic" placeholder="Enter new topic">
+<button id="addTopic">Add Topic</button>
+<button id="removeTopic">Remove Last Topic</button>
+
+<p id="subscriptionMessage"></p>
+
+<script>
+$(document).ready(function() {
+
+    // Event delegation attaches click event to existing and new topics
+    $("#topics").on("click", ".topic", function() {
+        $(this).toggleClass("selected");
+
+        if ($(this).hasClass("selected")) {
+            $("#subscriptionMessage").text(
+                "Subscribed to " + $(this).text()
+            ).addClass("success");
+        } else {
+            $("#subscriptionMessage").text(
+                "Unsubscribed from " + $(this).text()
+            ).removeClass("success");
+        }
+    });
+
+    // Dynamically add a new subscription topic
+    $("#addTopic").click(function() {
+        let topic = $("#newTopic").val().trim();
+
+        if (topic !== "") {
+            $("#topics").append(
+                '<button class="topic">' + $("<div>").text(topic).html() + '</button>'
+            );
+            $("#newTopic").val("");
+        }
+    });
+
+    // Remove last topic and detach its click event
+    $("#removeTopic").click(function() {
+        let lastTopic = $("#topics .topic").last();
+        lastTopic.off("click");
+        lastTopic.remove();
+    });
+
+});
+</script>
+</section>
+
+
+<!-- Q7: Search Courses -->
+<section>
+<h2>Q7 - Search Courses</h2>
+
+<input type="text" id="courseSearch" placeholder="Search courses...">
+<p id="courseCount"></p>
+
+<div class="course">Java Programming</div>
+<div class="course">Python Programming</div>
+<div class="course">Web Development</div>
+<div class="course">Machine Learning</div>
+<div class="course">Data Structures</div>
+<div class="course">Database Management</div>
+
+<script>
+$(document).ready(function() {
+
+    // Filter courses in real time using keyup()
+    $("#courseSearch").keyup(function() {
+        let search = $(this).val().toLowerCase();
+        let count = 0;
+
+        $(".course").each(function() {
+            let original = $(this).text();
+            let match = original.toLowerCase().includes(search);
+
+            if (match) {
+                $(this).show();
+                count++;
+
+                // Highlight matching text using css()
+                if (search !== "") {
+                    let index = original.toLowerCase().indexOf(search);
+                    let before = original.substring(0, index);
+                    let matched = original.substring(index, index + search.length);
+                    let after = original.substring(index + search.length);
+
+                    $(this).html(
+                        $("<div>").text(before).html() +
+                        '<span style="background:yellow">' +
+                        $("<div>").text(matched).html() +
+                        '</span>' +
+                        $("<div>").text(after).html()
+                    );
+
+                    $(this).css("color", "blue");
+                } else {
+                    $(this).text(original);
+                    $(this).css("color", "black");
+                }
+            } else {
+                $(this).hide();
+                $(this).text(original);
+            }
+        });
+
+        $("#courseCount").text("Matching Courses: " + count);
+    });
+
+    // Clear search and show all courses
+    $("#courseSearch").on("input", function() {
+        if ($(this).val() === "") {
+            $(".course").show().css("color", "black");
+            $("#courseCount").text("All courses are displayed.");
+        }
+    });
+
+});
+</script>
+</section>
+
+
+<!-- Q8: Dynamic Blog Posts -->
+<section>
+<h2>Q8 - Dynamic Blog Posts</h2>
+
+<button id="addPost">Add New Post</button>
+<button id="featuredPost">Prepend Featured Post</button>
+<button id="removePost">Remove Last Post</button>
+<button id="addTag">Add Tag</button>
+<button id="highlightPosts">Highlight Java Posts</button>
+
+<div id="postList">
+    <div class="post">Learning JavaScript</div>
+    <div class="post">Introduction to Python</div>
+    <div class="post">Java Programming Basics</div>
+    <div class="post">Web Development Guide</div>
+    <div class="post">Machine Learning Basics</div>
+</div>
+
+<script>
+$(document).ready(function() {
+
+    // Append a new post
+    $("#addPost").click(function() {
+        $("#postList").append(
+            '<div class="post">New Blog Post</div>'
+        );
+    });
+
+    // Prepend featured post
+    $("#featuredPost").click(function() {
+        $("#postList").prepend(
+            '<div class="post highlight">Featured Blog Post</div>'
+        );
+    });
+
+    // Remove last post
+    $("#removePost").click(function() {
+        $("#postList .post").last().remove();
+    });
+
+    // Add tags using before() and after()
+    $("#addTag").click(function() {
+        let firstPost = $("#postList .post").first();
+
+        firstPost.before('<span class="tag">NEW</span>');
+        firstPost.after('<span class="tag">#Technology</span>');
+    });
+
+    // Highlight posts containing Java
+    $("#highlightPosts").click(function() {
+        $(".post").each(function() {
+            if ($(this).text().toLowerCase().includes("java")) {
+                $(this).css("background", "yellow");
+            }
+        });
+    });
+
+});
+</script>
+</section>
+
+
+<!-- Q9: Multi-jQuery Widgets -->
+<section>
+<h2>Q9 - Multi-jQuery Widgets</h2>
+
+<div id="carousel" class="post">Carousel Slide 1</div>
+<div id="widget" class="post" title="This is an interactive widget">
+    Active Widget - Hover for tooltip
+</div>
+
+<button id="nextSlide">Next Slide</button>
+<button id="openModal">Show Notification</button>
+
+<div id="notification" class="modal">
+    <h3>Notification</h3>
+    <p>This is a notification popup.</p>
+    <button id="closeModal">Close</button>
+</div>
+
+<script>
+/*
+   jq1 = jQuery 1.12.4
+   jq2 = jQuery 3.7.1
+   noConflict(true) prevents conflicts between both versions.
+*/
+
+// Version 1 handles carousel and active widget
+jq1(document).ready(function() {
+
+    let slides = [
+        "Carousel Slide 1",
+        "Carousel Slide 2",
+        "Carousel Slide 3",
+        "Carousel Slide 4",
+        "Carousel Slide 5"
+    ];
+
+    let index = 0;
+
+    jq1("#nextSlide").click(function() {
+        index = (index + 1) % slides.length;
+        jq1("#carousel").text(slides[index]);
+    });
+
+    jq1("#widget").click(function() {
+        jq1(".post").removeClass("active-widget");
+        jq1(this).addClass("active-widget");
+    });
+
+});
+
+// Version 2 handles modal and tooltips
+jq2(document).ready(function() {
+
+    jq2("#openModal").click(function() {
+        jq2("#notification").fadeIn();
+    });
+
+    jq2("#closeModal").click(function() {
+        jq2("#notification").fadeOut();
+    });
+
+    jq2("#widget").hover(
+        function() {
+            jq2(this).attr("title", "Widget is active!");
+        },
+        function() {
+            jq2(this).attr("title", "This is an interactive widget");
+        }
+    );
+
+});
+</script>
+</section>
+
+
+<!-- Q10: Registration Form Validation -->
+<section>
+<h2>Q10 - Registration Form Validation</h2>
+
+<form id="registrationForm">
+
+    <label>Name:</label><br>
+    <input type="text" id="name"><br><br>
+
+    <label>Email:</label><br>
+    <input type="email" id="email"><br><br>
+
+    <label>Password:</label><br>
+    <input type="password" id="password"><br><br>
+
+    <button type="submit">Register</button>
+
+</form>
+
+<p id="formMessage"></p>
+
+<script>
+$(document).ready(function() {
+
+    // Demo list of already registered emails
+    let registeredEmails = [
+        "test@gmail.com",
+        "admin@gmail.com"
+    ];
+
+    $("#registrationForm").submit(function(e) {
+
+        // Prevent default form submission
+        e.preventDefault();
+
+        let name = $("#name").val().trim();
+        let email = $("#email").val().trim();
+        let password = $("#password").val();
+
+        let valid = true;
+
+        // Reset previous styles
+        $("input").removeClass("invalid");
+        $("#formMessage").text("").removeClass("success error");
+
+        // Validate name
+        if (name === "") {
+            $("#name").css("border", "2px solid red");
+            $("#name").addClass("invalid");
+            valid = false;
+        }
+
+        // Validate email format
+        let emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (!emailPattern.test(email)) {
+            $("#email").css("border", "2px solid red");
+            $("#email").addClass("invalid");
+            valid = false;
+        }
+        // Check email uniqueness
+        else if (registeredEmails.includes(email.toLowerCase())) {
+            $("#email").css("border", "2px solid red");
+            $("#email").addClass("invalid");
+            $("#formMessage").text("Email already registered.");
+            valid = false;
+        }
+
+        // Validate password length
+        if (password.length < 8) {
+            $("#password").css("border", "2px solid red");
+            $("#password").addClass("invalid");
+            valid = false;
+        }
+
+        // Show result
+        if (valid) {
+            registeredEmails.push(email.toLowerCase());
+
+            $("#formMessage")
+                .text("Registration Successful!")
+                .addClass("success");
+
+            $("#registrationForm")[0].reset();
+        } else {
+            $("#formMessage")
+                .text($("#formMessage").text() || "Please correct the invalid fields.")
+                .addClass("error");
+        }
+
+    });
+
+});
+</script>
+</section>
+
+</body>
+</html>
