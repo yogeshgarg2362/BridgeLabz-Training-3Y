@@ -1,0 +1,1001 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assignment 10 - APIs and Endpoints</title>
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <!-- Axios -->
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f4f9;
+            margin: 0;
+            padding: 20px;
+            color: #222;
+        }
+
+        h1 {
+            text-align: center;
+            color: #174ea6;
+        }
+
+        section {
+            background: white;
+            padding: 20px;
+            margin: 20px auto;
+            max-width: 900px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #ccc;
+        }
+
+        h2 {
+            color: #174ea6;
+        }
+
+        input, select, button {
+            padding: 10px;
+            margin: 5px 0;
+            border: 1px solid #bbb;
+            border-radius: 5px;
+        }
+
+        input, select {
+            width: 100%;
+        }
+
+        button {
+            background: #174ea6;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0d3475;
+        }
+
+        .item {
+            border: 1px solid #ddd;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 6px;
+        }
+
+        .product {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .product img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 5px;
+        }
+
+        .active {
+            color: green;
+            font-weight: bold;
+        }
+
+        .inactive {
+            color: red;
+            font-weight: bold;
+        }
+
+        .completed {
+            text-decoration: line-through;
+            color: gray;
+        }
+
+        .cards {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .card {
+            flex: 1;
+            min-width: 150px;
+            background: #eaf1ff;
+            padding: 20px;
+            text-align: center;
+            border-radius: 8px;
+        }
+
+        .number {
+            font-size: 30px;
+            font-weight: bold;
+            color: #174ea6;
+        }
+
+        .skeleton {
+            background: #ddd;
+            height: 70px;
+            border-radius: 8px;
+            flex: 1;
+            min-width: 150px;
+            animation: pulse 1s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { opacity: 0.4; }
+            to { opacity: 1; }
+        }
+
+        .success {
+            color: green;
+            font-weight: bold;
+        }
+
+        .error {
+            color: red;
+            font-weight: bold;
+        }
+
+        .loading {
+            color: #174ea6;
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background: #174ea6;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Assignment 10 - APIs and Endpoints</h1>
+
+
+<!-- ================================================= -->
+<!-- Q1 REAL-TIME LIVE SEARCH - JQUERY AJAX -->
+<!-- JSON SERVER PORT: 3001 -->
+<!-- ================================================= -->
+
+<section>
+    <h2>Q1. Real-Time Live Search (jQuery AJAX)</h2>
+
+    <input type="text" id="productSearch"
+           placeholder="Search products...">
+
+    <p id="productLoading" class="loading"></p>
+
+    <div id="productResults"></div>
+</section>
+
+<script>
+$(document).ready(function() {
+
+    let searchTimer;
+
+    $("#productSearch").on("input", function() {
+
+        clearTimeout(searchTimer);
+
+        let value = $(this).val().trim();
+
+        if (value === "") {
+            $("#productResults").html("");
+            $("#productLoading").text("");
+            return;
+        }
+
+        searchTimer = setTimeout(function() {
+
+            $("#productLoading").text("Loading products...");
+
+            $.ajax({
+                url: "http://localhost:3001/products",
+                method: "GET",
+                data: { q: value },
+
+                success: function(products) {
+
+                    $("#productLoading").text("");
+
+                    if (products.length === 0) {
+                        $("#productResults").html(
+                            "<p>No products found</p>"
+                        );
+                        return;
+                    }
+
+                    let html = "";
+
+                    products.forEach(function(product) {
+
+                        html += `
+                            <div class="item product">
+                                <img src="${escapeHTML(product.image || '')}"
+                                     alt="Product image">
+                                <div>
+                                    <h3>${escapeHTML(product.name)}</h3>
+                                    <p>Price: ₹${escapeHTML(product.price)}</p>
+                                </div>
+                            </div>
+                        `;
+                    });
+
+                    $("#productResults").html(html);
+                },
+
+                error: function() {
+                    $("#productLoading").text("");
+                    $("#productResults").html(
+                        '<p class="error">Unable to load products.</p>'
+                    );
+                }
+            });
+
+        }, 300);
+
+    });
+
+});
+</script>
+
+
+<!-- ================================================= -->
+<!-- Q2 EMPLOYEE STATUS DASHBOARD - XMLHTTPREQUEST -->
+<!-- JSON SERVER PORT: 3002 -->
+<!-- ================================================= -->
+
+<section>
+    <h2>Q2. Employee Status Dashboard (XMLHttpRequest + PATCH)</h2>
+
+    <button onclick="loadEmployees()">Load Employees</button>
+
+    <p id="employeeMessage"></p>
+    <div id="employeeList"></div>
+</section>
+
+<script>
+
+function loadEmployees() {
+
+    let xhr = new XMLHttpRequest();
+
+    xhr.open("GET", "http://localhost:3002/employees", true);
+
+    xhr.onload = function() {
+
+        if (xhr.status >= 200 && xhr.status < 300) {
+
+            let employees = JSON.parse(xhr.responseText);
+
+            let html = "";
+
+            employees.forEach(function(emp) {
+
+                html += `
+                    <div class="item" id="employee-${emp.id}">
+                        <h3>${escapeHTML(emp.name)}</h3>
+
+                        <p>
+                            Status:
+                            <span class="${emp.status}">
+                                ${escapeHTML(emp.status)}
+                            </span>
+                        </p>
+
+                        <button onclick="toggleEmployee(${emp.id}, '${emp.status}')">
+                            Change Status
+                        </button>
+                    </div>
+                `;
+            });
+
+            document.getElementById("employeeList").innerHTML = html;
+
+        } else {
+            document.getElementById("employeeMessage").innerHTML =
+                '<span class="error">Failed to load employees.</span>';
+        }
+    };
+
+    xhr.onerror = function() {
+        document.getElementById("employeeMessage").innerHTML =
+            '<span class="error">Network error.</span>';
+    };
+
+    xhr.send();
+}
+
+
+function toggleEmployee(id, oldStatus) {
+
+    let newStatus = oldStatus === "active" ? "inactive" : "active";
+
+    let employeeDiv = document.getElementById("employee-" + id);
+    let previousHTML = employeeDiv.innerHTML;
+
+    // Immediately update UI
+    employeeDiv.querySelector("span").textContent = newStatus;
+    employeeDiv.querySelector("span").className = newStatus;
+
+    let xhr = new XMLHttpRequest();
+
+    xhr.open(
+        "PATCH",
+        "http://localhost:3002/employees/" + id,
+        true
+    );
+
+    xhr.setRequestHeader("Content-Type", "application/json");
+
+    xhr.onload = function() {
+
+        if (xhr.status < 200 || xhr.status >= 300) {
+
+            // Revert UI if request fails
+            employeeDiv.innerHTML = previousHTML;
+
+            document.getElementById("employeeMessage").innerHTML =
+                '<span class="error">Status update failed. Please try again.</span>';
+
+        } else {
+            document.getElementById("employeeMessage").innerHTML =
+                '<span class="success">Employee status updated successfully.</span>';
+
+            loadEmployees();
+        }
+    };
+
+    xhr.onerror = function() {
+
+        employeeDiv.innerHTML = previousHTML;
+
+        document.getElementById("employeeMessage").innerHTML =
+            '<span class="error">Network error. Status reverted.</span>';
+    };
+
+    xhr.send(JSON.stringify({
+        status: newStatus
+    }));
+}
+
+</script>
+
+
+<!-- ================================================= -->
+<!-- Q3 TASK MANAGER - JQUERY AJAX -->
+<!-- JSON SERVER PORT: 3003 -->
+<!-- ================================================= -->
+
+<section>
+    <h2>Q3. Task Manager With Filters (jQuery AJAX)</h2>
+
+    <label>Filter Tasks:</label>
+
+    <select id="taskFilter">
+        <option value="all">All Tasks</option>
+        <option value="low">Low Priority</option>
+        <option value="medium">Medium Priority</option>
+        <option value="high">High Priority</option>
+        <option value="completed">Completed</option>
+    </select>
+
+    <button id="loadTasks">Load Tasks</button>
+
+    <div id="taskList"></div>
+    <p id="taskMessage"></p>
+</section>
+
+<script>
+
+$(document).ready(function() {
+
+    function loadTasks() {
+
+        let filter = $("#taskFilter").val();
+
+        let params = {};
+
+        if (filter === "completed") {
+            params.completed = true;
+        } else if (filter !== "all") {
+            params.priority = filter;
+        }
+
+        $.ajax({
+            url: "http://localhost:3003/tasks",
+            method: "GET",
+            data: params,
+
+            success: function(tasks) {
+
+                let html = "";
+
+                if (tasks.length === 0) {
+                    $("#taskList").html("<p>No tasks found.</p>");
+                    return;
+                }
+
+                tasks.forEach(function(task) {
+
+                    html += `
+                        <div class="item">
+                            <input type="checkbox"
+                                   style="width:auto"
+                                   ${task.completed ? "checked" : ""}
+                                   onchange="toggleTask(${task.id}, ${task.completed})">
+
+                            <span class="${task.completed ? 'completed' : ''}">
+                                ${escapeHTML(task.title)}
+                            </span>
+
+                            <p>Priority: ${escapeHTML(task.priority)}</p>
+                            <p>Status: ${task.completed ? "Completed" : "Pending"}</p>
+                        </div>
+                    `;
+                });
+
+                $("#taskList").html(html);
+            },
+
+            error: function() {
+                $("#taskMessage").text("Unable to load tasks.");
+            }
+        });
+    }
+
+    $("#loadTasks").click(loadTasks);
+
+    $("#taskFilter").change(loadTasks);
+
+    loadTasks();
+
+    window.loadTasks = loadTasks;
+
+});
+
+
+function toggleTask(id, oldValue) {
+
+    $.ajax({
+        url: "http://localhost:3003/tasks/" + id,
+        method: "PATCH",
+        contentType: "application/json",
+
+        data: JSON.stringify({
+            completed: !oldValue
+        }),
+
+        success: function() {
+            window.loadTasks();
+        },
+
+        error: function() {
+            alert("Unable to update task.");
+            window.loadTasks();
+        }
+    });
+}
+
+</script>
+
+
+<!-- ================================================= -->
+<!-- Q4 MULTI API DASHBOARD - FETCH + PROMISE.ALL -->
+<!-- JSON SERVER PORT: 3004 -->
+<!-- ================================================= -->
+
+<section>
+    <h2>Q4. Multi-API Dashboard (Fetch + Promise.all)</h2>
+
+    <button onclick="loadDashboard()">Load Dashboard</button>
+
+    <div id="dashboard" class="cards">
+        <div class="skeleton"></div>
+        <div class="skeleton"></div>
+        <div class="skeleton"></div>
+    </div>
+
+    <p id="dashboardMessage"></p>
+</section>
+
+<script>
+
+async function loadDashboard() {
+
+    let dashboard = document.getElementById("dashboard");
+    let message = document.getElementById("dashboardMessage");
+
+    dashboard.innerHTML = `
+        <div class="skeleton"></div>
+        <div class="skeleton"></div>
+        <div class="skeleton"></div>
+    `;
+
+    message.textContent = "";
+
+    try {
+
+        // Each request catches its own error so Promise.all can finish
+        let [usersResponse, ordersResponse, productsResponse] =
+            await Promise.all([
+
+                fetch("http://localhost:3004/users")
+                    .then(r => {
+                        if (!r.ok) throw new Error("Users API failed");
+                        return r.json();
+                    })
+                    .catch(() => null),
+
+                fetch("http://localhost:3004/orders")
+                    .then(r => {
+                        if (!r.ok) throw new Error("Orders API failed");
+                        return r.json();
+                    })
+                    .catch(() => null),
+
+                fetch("http://localhost:3004/products")
+                    .then(r => {
+                        if (!r.ok) throw new Error("Products API failed");
+                        return r.json();
+                    })
+                    .catch(() => null)
+
+            ]);
+
+        let failed = false;
+
+        if (!usersResponse || !ordersResponse || !productsResponse) {
+            failed = true;
+        }
+
+        dashboard.innerHTML = `
+            <div class="card">
+                <h3>Total Users</h3>
+                <div class="number">
+                    ${usersResponse ? usersResponse.length : "N/A"}
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Total Orders</h3>
+                <div class="number">
+                    ${ordersResponse ? ordersResponse.length : "N/A"}
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Total Products</h3>
+                <div class="number">
+                    ${productsResponse ? productsResponse.length : "N/A"}
+                </div>
+            </div>
+        `;
+
+        if (failed) {
+            message.innerHTML =
+                '<span class="error">Some data could not be loaded.</span>';
+        } else {
+            message.innerHTML =
+                '<span class="success">Dashboard loaded successfully.</span>';
+        }
+
+    } catch (error) {
+
+        dashboard.innerHTML = "";
+        message.innerHTML =
+            '<span class="error">Some data could not be loaded.</span>';
+    }
+}
+
+</script>
+
+
+<!-- ================================================= -->
+<!-- Q5 COLLEGE TIMETABLE - FETCH -->
+<!-- JSON SERVER PORT: 3005 -->
+<!-- ================================================= -->
+
+<section>
+    <h2>Q5. College Timetable Viewer (Fetch)</h2>
+
+    <label>Select Weekday:</label>
+
+    <select id="daySelect">
+        <option value="Monday">Monday</option>
+        <option value="Tuesday">Tuesday</option>
+        <option value="Wednesday">Wednesday</option>
+        <option value="Thursday">Thursday</option>
+        <option value="Friday">Friday</option>
+        <option value="Saturday">Saturday</option>
+        <option value="Sunday">Sunday</option>
+    </select>
+
+    <div id="timetable"></div>
+</section>
+
+<script>
+
+async function loadTimetable() {
+
+    let day = document.getElementById("daySelect").value;
+
+    let timetable = document.getElementById("timetable");
+
+    timetable.innerHTML = '<p class="loading">Loading timetable...</p>';
+
+    try {
+
+        let response = await fetch(
+            "http://localhost:3005/timetable?day=" +
+            encodeURIComponent(day)
+        );
+
+        if (!response.ok) {
+            throw new Error("API request failed");
+        }
+
+        let classes = await response.json();
+
+        if (classes.length === 0) {
+            timetable.innerHTML = "<p>No classes today.</p>";
+            return;
+        }
+
+        let html = `
+            <table>
+                <tr>
+                    <th>Subject</th>
+                    <th>Faculty</th>
+                    <th>Time</th>
+                </tr>
+        `;
+
+        classes.forEach(function(item) {
+
+            html += `
+                <tr>
+                    <td>${escapeHTML(item.subject)}</td>
+                    <td>${escapeHTML(item.faculty)}</td>
+                    <td>${escapeHTML(item.time)}</td>
+                </tr>
+            `;
+        });
+
+        html += "</table>";
+
+        timetable.innerHTML = html;
+
+    } catch (error) {
+
+        timetable.innerHTML =
+            '<p class="error">Unable to load timetable.</p>';
+    }
+}
+
+document.getElementById("daySelect").addEventListener(
+    "change",
+    loadTimetable
+);
+
+loadTimetable();
+
+</script>
+
+
+<!-- ================================================= -->
+<!-- Q6 USER REGISTRATION - AXIOS GET + POST -->
+<!-- JSON SERVER PORT: 3006 -->
+<!-- ================================================= -->
+
+<section>
+    <h2>Q6. User Registration (Axios GET + POST)</h2>
+
+    <form id="registrationForm">
+
+        <label>Name:</label>
+        <input type="text" id="regName" placeholder="Enter your name" required>
+
+        <label>Email:</label>
+        <input type="email" id="regEmail" placeholder="Enter your email" required>
+
+        <label>Password:</label>
+        <input type="password" id="regPassword" placeholder="Enter password" required minlength="6">
+
+        <button type="submit">Register</button>
+
+    </form>
+
+    <p id="registrationMessage"></p>
+</section>
+
+<script>
+
+document.getElementById("registrationForm").addEventListener(
+    "submit",
+    async function(e) {
+
+        e.preventDefault();
+
+        let name = document.getElementById("regName").value.trim();
+        let email = document.getElementById("regEmail").value.trim();
+        let password = document.getElementById("regPassword").value;
+
+        let message = document.getElementById("registrationMessage");
+
+        if (!name || !email || password.length < 6) {
+            message.innerHTML =
+                '<span class="error">Please enter valid details. Password must have at least 6 characters.</span>';
+            return;
+        }
+
+        message.innerHTML = '<span class="loading">Checking email...</span>';
+
+        try {
+
+            // First check whether email already exists
+            let response = await axios.get(
+                "http://localhost:3006/users",
+                {
+                    params: { email: email }
+                }
+            );
+
+            if (response.data.length > 0) {
+
+                message.innerHTML =
+                    '<span class="error">Email already registered.</span>';
+
+                return;
+            }
+
+            // If email does not exist, send POST request
+            let newUser = {
+                name: name,
+                email: email,
+                password: password
+            };
+
+            await axios.post(
+                "http://localhost:3006/users",
+                newUser
+            );
+
+            message.innerHTML =
+                '<span class="success">Registration successful!</span>';
+
+            document.getElementById("registrationForm").reset();
+
+        } catch (error) {
+
+            message.innerHTML =
+                '<span class="error">Registration failed. Check JSON Server connection.</span>';
+        }
+
+    }
+);
+
+</script>
+
+
+<!-- COMMON HTML ESCAPING FUNCTION -->
+
+<script>
+
+function escapeHTML(value) {
+
+    return String(value ?? "").replace(/[&<>"']/g, function(char) {
+
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        }[char];
+
+    });
+}
+
+</script>
+
+</body>
+</html>
+
+
+<!--
+=========================================================
+JSON SERVER SETUP - ASSIGNMENT 10
+=========================================================
+
+Install JSON Server:
+
+npm install -g json-server
+
+Create SIX separate JSON files in the same folder as this HTML file.
+
+---------------------------------------------------------
+db1.json  (Q1 - PORT 3001)
+---------------------------------------------------------
+
+{
+  "products": [
+    {
+      "id": "1",
+      "name": "Laptop",
+      "price": 50000,
+      "image": "https://placehold.co/100x100?text=Laptop"
+    },
+    {
+      "id": "2",
+      "name": "Mobile",
+      "price": 20000,
+      "image": "https://placehold.co/100x100?text=Mobile"
+    },
+    {
+      "id": "3",
+      "name": "Headphones",
+      "price": 2000,
+      "image": "https://placehold.co/100x100?text=Headphones"
+    },
+    {
+      "id": "4",
+      "name": "Keyboard",
+      "price": 1500,
+      "image": "https://placehold.co/100x100?text=Keyboard"
+    },
+    {
+      "id": "5",
+      "name": "Mouse",
+      "price": 800,
+      "image": "https://placehold.co/100x100?text=Mouse"
+    }
+  ]
+}
+
+Run:
+json-server --watch db1.json --port 3001
+
+
+---------------------------------------------------------
+db2.json  (Q2 - PORT 3002)
+---------------------------------------------------------
+
+{
+  "employees": [
+    {"id": "1", "name": "Rahul", "status": "active"},
+    {"id": "2", "name": "Priya", "status": "inactive"},
+    {"id": "3", "name": "Amit", "status": "active"},
+    {"id": "4", "name": "Neha", "status": "inactive"},
+    {"id": "5", "name": "Ankit", "status": "active"}
+  ]
+}
+
+Run:
+json-server --watch db2.json --port 3002
+
+
+---------------------------------------------------------
+db3.json  (Q3 - PORT 3003)
+---------------------------------------------------------
+
+{
+  "tasks": [
+    {"id": "1", "title": "Complete assignment", "priority": "high", "completed": false},
+    {"id": "2", "title": "Study JavaScript", "priority": "medium", "completed": false},
+    {"id": "3", "title": "Read a book", "priority": "low", "completed": true},
+    {"id": "4", "title": "Practice coding", "priority": "high", "completed": true},
+    {"id": "5", "title": "Prepare for exam", "priority": "medium", "completed": false}
+  ]
+}
+
+Run:
+json-server --watch db3.json --port 3003
+
+
+---------------------------------------------------------
+db4.json  (Q4 - PORT 3004)
+---------------------------------------------------------
+
+{
+  "users": [
+    {"id": "1", "name": "Rahul"},
+    {"id": "2", "name": "Priya"},
+    {"id": "3", "name": "Amit"},
+    {"id": "4", "name": "Neha"},
+    {"id": "5", "name": "Ankit"}
+  ],
+  "orders": [
+    {"id": "1", "item": "Laptop"},
+    {"id": "2", "item": "Mobile"},
+    {"id": "3", "item": "Keyboard"},
+    {"id": "4", "item": "Mouse"},
+    {"id": "5", "item": "Headphones"}
+  ],
+  "products": [
+    {"id": "1", "name": "Laptop"},
+    {"id": "2", "name": "Mobile"},
+    {"id": "3", "name": "Keyboard"},
+    {"id": "4", "name": "Mouse"},
+    {"id": "5", "name": "Headphones"}
+  ]
+}
+
+Run:
+json-server --watch db4.json --port 3004
+
+
+---------------------------------------------------------
+db5.json  (Q5 - PORT 3005)
+---------------------------------------------------------
+
+{
+  "timetable": [
+    {"id": "1", "day": "Monday", "subject": "Java", "faculty": "Mr. Sharma", "time": "9:00 AM"},
+    {"id": "2", "day": "Monday", "subject": "DBMS", "faculty": "Mrs. Verma", "time": "10:00 AM"},
+    {"id": "3", "day": "Tuesday", "subject": "Python", "faculty": "Mr. Kumar", "time": "9:00 AM"},
+    {"id": "4", "day": "Wednesday", "subject": "Machine Learning", "faculty": "Mrs. Gupta", "time": "11:00 AM"},
+    {"id": "5", "day": "Thursday", "subject": "Web Development", "faculty": "Mr. Singh", "time": "12:00 PM"},
+    {"id": "6", "day": "Friday", "subject": "Computer Networks", "faculty": "Mr. Sharma", "time": "10:00 AM"}
+  ]
+}
+
+Run:
+json-server --watch db5.json --port 3005
+
+
+---------------------------------------------------------
+db6.json  (Q6 - PORT 3006)
+---------------------------------------------------------
+
+{
+  "users": [
+    {"id": "1", "name": "Rahul", "email": "rahul@gmail.com", "password": "123456"},
+    {"id": "2", "name": "Priya", "email": "priya@gmail.com", "password": "123456"},
+    {"id": "3", "name": "Amit", "email": "amit@gmail.com", "password": "123456"},
+    {"id": "4", "name": "Neha", "email": "neha@gmail.com", "password": "123456"},
+    {"id": "5", "name": "Ankit", "email": "ankit@gmail.com", "password": "123456"}
+  ]
+}
+
+Run:
+json-server --watch db6.json --port 3006
+
+
+=========================================================
+IMPORTANT:
+Open six separate terminals and run the six JSON Server
+commands. Keep all six servers running while testing.
+
+Save this HTML code as Assignment10.html.
+
+Open Assignment10.html in your browser.
+
+These sample JSON records must be saved in their respective
+db1.json, db2.json, db3.json, db4.json, db5.json and db6.json
+files. They cannot be stored as working JSON Server databases
+inside the HTML file itself.
+=========================================================
+-->
