@@ -1,0 +1,1057 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Assignment 7 - JavaScript DOM</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+    margin: 0;
+    padding: 20px;
+    transition: 0.3s;
+}
+
+.container {
+    max-width: 950px;
+    margin: auto;
+}
+
+header {
+    background: #172554;
+    color: white;
+    text-align: center;
+    padding: 25px;
+    border-radius: 10px;
+    margin-bottom: 25px;
+}
+
+section {
+    background: white;
+    padding: 22px;
+    margin-bottom: 22px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px #0001;
+}
+
+h2 {
+    color: #2563eb;
+    margin-top: 0;
+}
+
+input, textarea {
+    padding: 10px;
+    width: 100%;
+    margin: 8px 0;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    font-size: 15px;
+}
+
+button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    margin: 5px 3px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #1e40af;
+}
+
+.delete {
+    background: #dc2626;
+}
+
+.edit {
+    background: #15803d;
+}
+
+.output {
+    margin-top: 10px;
+    padding: 10px;
+    background: #f1f5f9;
+    border-radius: 5px;
+    white-space: pre-wrap;
+}
+
+.error {
+    color: red;
+    font-size: 13px;
+}
+
+.success {
+    color: green;
+    font-weight: bold;
+}
+
+#productList li {
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+}
+
+.counter {
+    text-align: right;
+    font-weight: bold;
+}
+
+.yellow {
+    color: orange;
+}
+
+.red {
+    color: red;
+}
+
+.step {
+    display: none;
+}
+
+.step.active {
+    display: block;
+}
+
+.gallery {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.gallery img {
+    width: 100%;
+    height: 140px;
+    object-fit: cover;
+    cursor: pointer;
+    border-radius: 6px;
+}
+
+#modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+}
+
+#modalContent {
+    background: white;
+    padding: 15px;
+    border-radius: 8px;
+    max-width: 85%;
+}
+
+#modalImage {
+    max-width: 100%;
+    max-height: 75vh;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 10px;
+    text-align: left;
+}
+
+th {
+    background: #2563eb;
+    color: white;
+}
+
+#mouseBox {
+    width: 400px;
+    height: 400px;
+    max-width: 100%;
+    background: #dbeafe;
+    border: 2px solid #2563eb;
+    position: relative;
+    overflow: hidden;
+}
+
+.dot {
+    width: 12px;
+    height: 12px;
+    background: red;
+    border-radius: 50%;
+    position: absolute;
+    transform: translate(-50%, -50%);
+}
+
+.dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+#dropdownOptions {
+    display: none;
+    position: absolute;
+    background: white;
+    min-width: 180px;
+    box-shadow: 0 3px 8px #0003;
+    z-index: 5;
+}
+
+#dropdownOptions button {
+    display: block;
+    width: 100%;
+    margin: 0;
+    border-radius: 0;
+    text-align: left;
+    background: white;
+    color: #1e293b;
+}
+
+#dropdownOptions button:hover {
+    background: #dbeafe;
+}
+
+body[data-theme="dark"] {
+    background: #111827;
+    color: white;
+}
+
+body[data-theme="dark"] section {
+    background: #1f2937;
+    color: white;
+}
+
+body[data-theme="blue"] {
+    background: #dbeafe;
+}
+
+body[data-theme="blue"] section {
+    background: #eff6ff;
+}
+
+body[data-theme="light"] {
+    background: #f1f5f9;
+}
+
+@media(max-width: 500px) {
+    .gallery {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    #mouseBox {
+        height: 300px;
+    }
+}
+</style>
+</head>
+
+<body data-theme="light">
+
+<div class="container">
+
+<header>
+    <h1>JavaScript Assignment 7</h1>
+    <p>DOM Manipulation and Event Handling</p>
+</header>
+
+
+<!-- ================================= -->
+<!-- Q1. DYNAMIC PRODUCT LIST MANAGER -->
+<!-- ================================= -->
+
+<section>
+<h2>Q1. Dynamic Product List Manager</h2>
+
+<input type="text" id="productInput"
+placeholder="Enter product name">
+
+<button id="addProduct">Add Product</button>
+
+<ul id="productList"></ul>
+
+<p>Use Edit and Delete buttons to manage products.</p>
+</section>
+
+
+<!-- ================================= -->
+<!-- Q2. LIVE CHARACTER COUNTER -->
+<!-- ================================= -->
+
+<section>
+<h2>Q2. Live Character Counter</h2>
+
+<textarea id="message"
+maxlength="100"
+placeholder="Enter your message (maximum 100 characters)"
+rows="5"></textarea>
+
+<div class="counter" id="counter">
+100 characters remaining
+</div>
+
+<button id="resetText">Reset</button>
+</section>
+
+
+<!-- ================================= -->
+<!-- Q3. MULTI STEP FORM -->
+<!-- ================================= -->
+
+<section>
+<h2>Q3. Multi-Step Form</h2>
+
+<form id="multiForm">
+
+    <div class="step active" id="step1">
+        <h3>Step 1: Name</h3>
+
+        <input type="text" id="studentName"
+        placeholder="Enter your name">
+
+        <p class="error" id="nameError"></p>
+
+        <button type="button" onclick="nextStep(1)">
+            Next
+        </button>
+    </div>
+
+    <div class="step" id="step2">
+        <h3>Step 2: Email</h3>
+
+        <input type="email" id="studentEmail"
+        placeholder="Enter your email">
+
+        <p class="error" id="emailError"></p>
+
+        <button type="button" onclick="previousStep(2)">
+            Back
+        </button>
+
+        <button type="button" onclick="nextStep(2)">
+            Next
+        </button>
+    </div>
+
+    <div class="step" id="step3">
+        <h3>Step 3: Password</h3>
+
+        <input type="password" id="studentPassword"
+        placeholder="Enter password">
+
+        <p class="error" id="passwordError"></p>
+
+        <button type="button" onclick="previousStep(3)">
+            Back
+        </button>
+
+        <button type="button" onclick="nextStep(3)">
+            Submit
+        </button>
+    </div>
+
+</form>
+
+<div id="formSummary" class="output"></div>
+</section>
+
+
+<!-- ================================= -->
+<!-- Q4. THEME SWITCHER -->
+<!-- ================================= -->
+
+<section>
+<h2>Q4. Theme Switcher</h2>
+
+<button onclick="changeTheme('light')">
+    Light Theme
+</button>
+
+<button onclick="changeTheme('dark')">
+    Dark Theme
+</button>
+
+<button onclick="changeTheme('blue')">
+    Blue Theme
+</button>
+
+<p id="themeMessage">Current Theme: Light</p>
+</section>
+
+
+<!-- ================================= -->
+<!-- Q5. IMAGE GALLERY WITH MODAL -->
+<!-- ================================= -->
+
+<section>
+<h2>Q5. Image Gallery with Modal</h2>
+
+<div class="gallery">
+
+    <img src="https://picsum.photos/id/1015/500/350"
+    alt="Mountain" onclick="openModal(this)">
+
+    <img src="https://picsum.photos/id/1016/500/350"
+    alt="Nature" onclick="openModal(this)">
+
+    <img src="https://picsum.photos/id/1018/500/350"
+    alt="Landscape" onclick="openModal(this)">
+
+    <img src="https://picsum.photos/id/1020/500/350"
+    alt="Forest" onclick="openModal(this)">
+
+    <img src="https://picsum.photos/id/1024/500/350"
+    alt="Animal" onclick="openModal(this)">
+
+    <img src="https://picsum.photos/id/1035/500/350"
+    alt="River" onclick="openModal(this)">
+
+</div>
+
+<div id="modal">
+    <div id="modalContent">
+        <img id="modalImage" src="" alt="Preview">
+        <br>
+        <button onclick="closeModal()">Close</button>
+    </div>
+</div>
+</section>
+
+
+<!-- ================================= -->
+<!-- Q6. REAL TIME TABLE FILTER -->
+<!-- ================================= -->
+
+<section>
+<h2>Q6. Real-Time Student Table Filter</h2>
+
+<input type="text" id="searchStudent"
+placeholder="Search by name or branch...">
+
+<table>
+<thead>
+<tr>
+    <th>Name</th>
+    <th>Branch</th>
+    <th>CGPA</th>
+</tr>
+</thead>
+
+<tbody id="studentTable">
+
+<tr>
+    <td>Rahul</td>
+    <td>CSE</td>
+    <td>8.5</td>
+</tr>
+
+<tr>
+    <td>Amit</td>
+    <td>ECE</td>
+    <td>7.8</td>
+</tr>
+
+<tr>
+    <td>Priya</td>
+    <td>IT</td>
+    <td>9.1</td>
+</tr>
+
+<tr>
+    <td>Neha</td>
+    <td>CSE</td>
+    <td>8.9</td>
+</tr>
+
+<tr>
+    <td>Rohit</td>
+    <td>ME</td>
+    <td>7.5</td>
+</tr>
+
+</tbody>
+</table>
+
+<p id="noResults" class="error"></p>
+</section>
+
+
+<!-- ================================= -->
+<!-- Q7. MOUSE PATH AND COORDINATES -->
+<!-- ================================= -->
+
+<section>
+<h2>Q7. Mouse Coordinates Logger</h2>
+
+<p>Move your mouse inside the box. Double-click to drop a red dot.</p>
+
+<div id="mouseBox"></div>
+
+<div class="output" id="mouseCoordinates">
+    X: 0 | Y: 0
+</div>
+</section>
+
+
+<!-- ================================= -->
+<!-- Q8. CUSTOM DROPDOWN -->
+<!-- ================================= -->
+
+<section>
+<h2>Q8. Custom Dropdown Using JavaScript</h2>
+
+<div class="dropdown" id="customDropdown">
+
+    <button id="dropdownButton" type="button">
+        Select a Course
+    </button>
+
+    <div id="dropdownOptions">
+
+        <button type="button" data-value="JavaScript">
+            JavaScript
+        </button>
+
+        <button type="button" data-value="Python">
+            Python
+        </button>
+
+        <button type="button" data-value="Java">
+            Java
+        </button>
+
+        <button type="button" data-value="C++">
+            C++
+        </button>
+
+    </div>
+
+</div>
+
+<p id="selectedCourse">No course selected</p>
+</section>
+
+
+<!-- ================================= -->
+<!-- Q9. FORM SUBMIT BLOCKER -->
+<!-- ================================= -->
+
+<section>
+<h2>Q9. Form Submit Blocker with Live Errors</h2>
+
+<form id="validationForm" novalidate>
+
+    <label>Name</label>
+    <input type="text" id="userName"
+    placeholder="Enter your name">
+    <p class="error" id="userNameError"></p>
+
+    <label>Email</label>
+    <input type="text" id="userEmail"
+    placeholder="Enter your email">
+    <p class="error" id="userEmailError"></p>
+
+    <label>Password</label>
+    <input type="password" id="userPassword"
+    placeholder="Minimum 6 characters">
+    <p class="error" id="userPasswordError"></p>
+
+    <button type="submit">Submit Form</button>
+
+</form>
+
+<p id="submitMessage" class="success"></p>
+</section>
+
+</div>
+
+
+<script>
+
+// ======================================
+// Q1. DYNAMIC PRODUCT LIST MANAGER
+// ======================================
+
+const productInput = document.getElementById("productInput");
+const productList = document.getElementById("productList");
+
+document.getElementById("addProduct").addEventListener("click", function() {
+
+    const productName = productInput.value.trim();
+
+    if (productName === "") {
+        alert("Please enter a product name");
+        return;
+    }
+
+    const li = document.createElement("li");
+
+    const span = document.createElement("span");
+    span.textContent = productName;
+
+    const editButton = document.createElement("button");
+    editButton.textContent = "Edit";
+    editButton.className = "edit";
+    editButton.dataset.action = "edit";
+
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = "Delete";
+    deleteButton.className = "delete";
+    deleteButton.dataset.action = "delete";
+
+    li.append(span, editButton, deleteButton);
+
+    productList.appendChild(li);
+
+    productInput.value = "";
+});
+
+// Event delegation for Edit and Delete
+productList.addEventListener("click", function(event) {
+
+    const action = event.target.dataset.action;
+
+    if (!action) return;
+
+    const li = event.target.closest("li");
+
+    if (action === "delete") {
+        li.remove();
+    }
+
+    if (action === "edit") {
+
+        if (li.querySelector("input")) return;
+
+        const span = li.querySelector("span");
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.value = span.textContent;
+
+        span.replaceWith(input);
+
+        input.focus();
+
+        function saveEdit() {
+            if (!input.isConnected) return;
+
+            const newSpan = document.createElement("span");
+            newSpan.textContent = input.value.trim() || span.textContent;
+
+            input.replaceWith(newSpan);
+        }
+
+        input.addEventListener("blur", saveEdit);
+
+        input.addEventListener("keydown", function(e) {
+            if (e.key === "Enter") {
+                input.blur();
+            }
+        });
+    }
+});
+
+
+// ======================================
+// Q2. LIVE CHARACTER COUNTER
+// ======================================
+
+const message = document.getElementById("message");
+const counter = document.getElementById("counter");
+
+function updateCounter() {
+
+    const remaining = 100 - message.value.length;
+
+    counter.textContent = remaining + " characters remaining";
+
+    counter.className = "counter";
+
+    if (remaining <= 20 && remaining > 0) {
+        counter.classList.add("yellow");
+    }
+
+    if (remaining === 0) {
+        counter.classList.add("red");
+    }
+}
+
+message.addEventListener("keydown", function(event) {
+
+    if (message.value.length >= 100 &&
+        event.key.length === 1 &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.altKey) {
+
+        event.preventDefault();
+    }
+});
+
+message.addEventListener("paste", function(event) {
+
+    const pastedText = event.clipboardData.getData("text");
+
+    if (message.value.length + pastedText.length > 100) {
+        event.preventDefault();
+
+        const available = 100 - message.value.length;
+
+        message.setRangeText(
+            pastedText.substring(0, available),
+            message.selectionStart,
+            message.selectionEnd,
+            "end"
+        );
+    }
+});
+
+message.addEventListener("input", function() {
+
+    if (message.value.length > 100) {
+        message.value = message.value.substring(0, 100);
+    }
+
+    updateCounter();
+});
+
+document.getElementById("resetText").addEventListener("click", function() {
+    message.value = "";
+    updateCounter();
+});
+
+
+// ======================================
+// Q3. MULTI-STEP FORM
+// ======================================
+
+let currentStep = 1;
+
+function showStep(step) {
+
+    document.querySelectorAll(".step").forEach(function(item) {
+        item.classList.remove("active");
+    });
+
+    document.getElementById("step" + step).classList.add("active");
+
+    currentStep = step;
+}
+
+function nextStep(step) {
+
+    if (step === 1) {
+
+        const name = document.getElementById("studentName").value.trim();
+
+        if (name === "") {
+            document.getElementById("nameError").textContent =
+                "Please enter your name";
+            return;
+        }
+
+        document.getElementById("nameError").textContent = "";
+    }
+
+    if (step === 2) {
+
+        const email = document.getElementById("studentEmail").value.trim();
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            document.getElementById("emailError").textContent =
+                "Please enter a valid email";
+            return;
+        }
+
+        document.getElementById("emailError").textContent = "";
+    }
+
+    if (step === 3) {
+
+        const password = document.getElementById("studentPassword").value;
+
+        if (password.length < 6) {
+            document.getElementById("passwordError").textContent =
+                "Password must contain at least 6 characters";
+            return;
+        }
+
+        document.getElementById("passwordError").textContent = "";
+
+        document.querySelectorAll(".step").forEach(function(item) {
+            item.classList.remove("active");
+        });
+
+        document.getElementById("formSummary").innerHTML =
+            "<h3>Form Completed Successfully!</h3>" +
+            "<p>Name: " +
+            escapeHTML(document.getElementById("studentName").value) +
+            "</p><p>Email: " +
+            escapeHTML(document.getElementById("studentEmail").value) +
+            "</p><p>Password: Submitted</p>";
+
+        return;
+    }
+
+    showStep(step + 1);
+}
+
+function previousStep(step) {
+    showStep(step - 1);
+}
+
+
+// ======================================
+// Q4. THEME SWITCHER
+// ======================================
+
+function changeTheme(theme) {
+
+    document.body.setAttribute("data-theme", theme);
+
+    document.body.setAttribute("class", theme);
+
+    document.getElementById("themeMessage").textContent =
+        "Current Theme: " + theme.toUpperCase();
+}
+
+
+// ======================================
+// Q5. IMAGE GALLERY WITH MODAL
+// ======================================
+
+const modal = document.getElementById("modal");
+const modalContent = document.getElementById("modalContent");
+
+function openModal(image) {
+
+    modal.style.display = "flex";
+
+    document.getElementById("modalImage").src = image.src;
+}
+
+function closeModal() {
+    modal.style.display = "none";
+}
+
+modal.addEventListener("click", function() {
+    closeModal();
+});
+
+modalContent.addEventListener("click", function(event) {
+    event.stopPropagation();
+});
+
+
+// ======================================
+// Q6. REAL-TIME TABLE FILTER
+// ======================================
+
+document.getElementById("searchStudent").addEventListener("input", function() {
+
+    const searchValue = this.value.toLowerCase().trim();
+
+    const rows = document.querySelectorAll("#studentTable tr");
+
+    let found = 0;
+
+    rows.forEach(function(row) {
+
+        const rowText = row.textContent.toLowerCase();
+
+        if (rowText.includes(searchValue)) {
+            row.style.display = "";
+            found++;
+        } else {
+            row.style.display = "none";
+        }
+
+    });
+
+    document.getElementById("noResults").textContent =
+        found === 0 ? "No results found" : "";
+});
+
+
+// ======================================
+// Q7. MOUSE COORDINATES LOGGER
+// ======================================
+
+const mouseBox = document.getElementById("mouseBox");
+
+mouseBox.addEventListener("mousemove", function(event) {
+
+    const rect = mouseBox.getBoundingClientRect();
+
+    const x = event.clientX;
+    const y = event.clientY;
+
+    document.getElementById("mouseCoordinates").textContent =
+        "clientX: " + x + " | clientY: " + y +
+        "\nBox X: " + (event.clientX - rect.left) +
+        " | Box Y: " + (event.clientY - rect.top);
+});
+
+mouseBox.addEventListener("dblclick", function(event) {
+
+    const rect = mouseBox.getBoundingClientRect();
+
+    const dot = document.createElement("div");
+
+    dot.className = "dot";
+
+    dot.style.left = (event.clientX - rect.left) + "px";
+    dot.style.top = (event.clientY - rect.top) + "px";
+
+    mouseBox.appendChild(dot);
+});
+
+
+// ======================================
+// Q8. CUSTOM DROPDOWN
+// ======================================
+
+const dropdown = document.getElementById("customDropdown");
+const dropdownButton = document.getElementById("dropdownButton");
+const dropdownOptions = document.getElementById("dropdownOptions");
+
+dropdownButton.addEventListener("click", function() {
+
+    const isOpen = dropdownOptions.style.display === "block";
+
+    dropdownOptions.style.display = isOpen ? "none" : "block";
+});
+
+// Selecting an option
+dropdownOptions.addEventListener("click", function(event) {
+
+    if (event.target.dataset.value) {
+
+        dropdownButton.textContent = event.target.dataset.value;
+
+        document.getElementById("selectedCourse").textContent =
+            "Selected Course: " + event.target.dataset.value;
+
+        dropdownOptions.style.display = "none";
+    }
+});
+
+// Capturing phase: close when clicking outside
+document.addEventListener("click", function(event) {
+
+    if (!dropdown.contains(event.target)) {
+        dropdownOptions.style.display = "none";
+    }
+
+}, true);
+
+
+// ======================================
+// Q9. FORM SUBMIT BLOCKER WITH LIVE ERRORS
+// ======================================
+
+const validationForm = document.getElementById("validationForm");
+
+const fields = [
+    {
+        input: document.getElementById("userName"),
+        error: document.getElementById("userNameError"),
+        validate: value => value.trim() !== "",
+        message: "Name is required"
+    },
+    {
+        input: document.getElementById("userEmail"),
+        error: document.getElementById("userEmailError"),
+        validate: value => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()),
+        message: "Enter a valid email containing @"
+    },
+    {
+        input: document.getElementById("userPassword"),
+        error: document.getElementById("userPasswordError"),
+        validate: value => value.length >= 6,
+        message: "Password must contain at least 6 characters"
+    }
+];
+
+function validateField(field) {
+
+    const valid = field.validate(field.input.value);
+
+    field.error.textContent = valid ? "" : field.message;
+
+    return valid;
+}
+
+// Live validation
+fields.forEach(function(field) {
+
+    field.input.addEventListener("input", function() {
+
+        validateField(field);
+
+        document.getElementById("submitMessage").textContent = "";
+    });
+
+});
+
+validationForm.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    let allValid = true;
+
+    fields.forEach(function(field) {
+
+        if (!validateField(field)) {
+            allValid = false;
+        }
+
+    });
+
+    if (allValid) {
+
+        document.getElementById("submitMessage").textContent =
+            "Form Submitted Successfully!";
+
+        validationForm.reset();
+
+    } else {
+
+        document.getElementById("submitMessage").textContent = "";
+
+    }
+
+});
+
+
+// ======================================
+// HELPER: ESCAPE HTML
+// ======================================
+
+function escapeHTML(value) {
+    return value.replace(/[&<>"']/g, function(character) {
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        }[character];
+    });
+}
+
+</script>
+
+</body>
+</html>
