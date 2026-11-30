@@ -1,0 +1,670 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Assignment 6 - Async JavaScript</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    margin: 0;
+    padding: 20px;
+    color: #1e293b;
+}
+
+header {
+    background: #172554;
+    color: white;
+    text-align: center;
+    padding: 25px;
+    border-radius: 10px;
+}
+
+.container {
+    max-width: 950px;
+    margin: auto;
+}
+
+section {
+    background: white;
+    padding: 20px;
+    margin: 20px 0;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px #0001;
+}
+
+h2 {
+    color: #1d4ed8;
+}
+
+button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 5px;
+    cursor: pointer;
+    margin: 5px;
+}
+
+button:hover {
+    background: #1e40af;
+}
+
+.output {
+    background: #0f172a;
+    color: #4ade80;
+    padding: 15px;
+    border-radius: 6px;
+    margin-top: 12px;
+    min-height: 35px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-family: monospace;
+}
+
+.runAll {
+    background: #15803d;
+    padding: 13px 25px;
+    font-size: 16px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>JavaScript Assignment 6</h1>
+    <p>Async Programming with JavaScript</p>
+    <button class="runAll" onclick="runAll()">
+        Run All Questions
+    </button>
+</header>
+
+<div class="container">
+
+<!-- Q1 -->
+<section>
+<h2>Q1. Async Coffee Maker</h2>
+<p>Boiling water → Brewing coffee → Pouring coffee</p>
+<button onclick="runQ1()">Run Q1</button>
+<div class="output" id="out1"></div>
+</section>
+
+<!-- Q2 -->
+<section>
+<h2>Q2. Microtask vs Macrotask</h2>
+<button onclick="runQ2()">Run Q2</button>
+<div class="output" id="out2"></div>
+</section>
+
+<!-- Q3 -->
+<section>
+<h2>Q3. Callback to Promise Migration</h2>
+<button onclick="runQ3()">Run Q3</button>
+<div class="output" id="out3"></div>
+</section>
+
+<!-- Q4 -->
+<section>
+<h2>Q4. Promise.all() and Promise.race()</h2>
+<button onclick="runQ4()">Run Q4</button>
+<div class="output" id="out4"></div>
+</section>
+
+<!-- Q5 -->
+<section>
+<h2>Q5. Callback Hell and Async/Await</h2>
+<button onclick="runQ5()">Run Q5</button>
+<div class="output" id="out5"></div>
+</section>
+
+<!-- Q6 -->
+<section>
+<h2>Q6. Fetch Product Data</h2>
+<button onclick="runQ6()">Run Q6</button>
+<div class="output" id="out6"></div>
+</section>
+
+<!-- Q7 -->
+<section>
+<h2>Q7. Promise.allSettled()</h2>
+<button onclick="runQ7()">Run Q7</button>
+<div class="output" id="out7"></div>
+</section>
+
+<!-- Q8 -->
+<section>
+<h2>Q8. Order Processing and Retry</h2>
+<button onclick="runQ8()">Run Q8</button>
+<div class="output" id="out8"></div>
+</section>
+
+<!-- Q9 -->
+<section>
+<h2>Q9. Debugging the Event Loop</h2>
+<button onclick="runQ9()">Run Q9</button>
+<div class="output" id="out9"></div>
+</section>
+
+<!-- Q10 -->
+<section>
+<h2>Q10. Food Delivery Pipeline</h2>
+<button onclick="runQ10()">Run Q10</button>
+<div class="output" id="out10"></div>
+</section>
+
+</div>
+
+<script>
+
+// Helper function to display output
+function print(id, message) {
+    const output = document.getElementById(id);
+    output.textContent += message + "\n";
+}
+
+function clearOutput(id) {
+    document.getElementById(id).textContent = "";
+}
+
+function wait(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+
+// =====================================
+// Q1. ASYNC COFFEE MAKER
+// =====================================
+
+function coffeeStep(message) {
+    return new Promise((resolve, reject) => {
+
+        let time = 1000 + Math.random() * 1000;
+
+        setTimeout(() => {
+            if (Math.random() < 0.15) {
+                reject(new Error(message + " failed"));
+            } else {
+                print("out1", message);
+                resolve();
+            }
+        }, time);
+
+    });
+}
+
+function runQ1() {
+    clearOutput("out1");
+
+    coffeeStep("Water boiled")
+        .then(() => coffeeStep("Coffee brewed"))
+        .then(() => coffeeStep("Coffee poured"))
+        .then(() => {
+            print("out1", "Coffee ready for the team!");
+        })
+        .catch(error => {
+            print("out1", "Error: " + error.message);
+        });
+}
+
+
+// =====================================
+// Q2. MICROTASK VS MACROTASK
+// =====================================
+
+function runQ2() {
+    clearOutput("out2");
+
+    print("out2", "Start");
+
+    setTimeout(() => {
+        print("out2", "Timeout callback (Macrotask)");
+    }, 0);
+
+    Promise.resolve().then(() => {
+        print("out2", "Promise callback (Microtask)");
+    });
+
+    print("out2", "Synchronous log");
+
+    print("out2", "End");
+}
+
+
+// =====================================
+// Q3. CALLBACK TO PROMISE
+// =====================================
+
+function getBugs() {
+    return new Promise((resolve, reject) => {
+
+        setTimeout(() => {
+
+            let apiFailed = Math.random() < 0.3;
+
+            if (apiFailed) {
+                reject(new Error("API request failed"));
+            } else {
+                resolve([
+                    "UI glitch",
+                    "API timeout",
+                    "Login failure"
+                ]);
+            }
+
+        }, 1000);
+
+    });
+}
+
+function runQ3() {
+    clearOutput("out3");
+
+    getBugs()
+        .then(bugs => {
+            print("out3", "Bugs fetched successfully:");
+
+            bugs.forEach((bug, index) => {
+                print("out3", (index + 1) + ". " + bug);
+            });
+        })
+        .catch(error => {
+            print("out3", "Error: " + error.message);
+        });
+}
+
+
+// =====================================
+// Q4. PROMISE.ALL AND PROMISE.RACE
+// =====================================
+
+function serverA() {
+    return new Promise((resolve, reject) => {
+        setTimeout(() => {
+            if (Math.random() < 0.2) {
+                reject("Server A failed");
+            } else {
+                resolve("Server A completed");
+            }
+        }, 2000);
+    });
+}
+
+function serverB() {
+    return new Promise((resolve, reject) => {
+        setTimeout(() => {
+            if (Math.random() < 0.2) {
+                reject("Server B failed");
+            } else {
+                resolve("Server B completed");
+            }
+        }, 3000);
+    });
+}
+
+function runQ4() {
+    clearOutput("out4");
+
+    Promise.all([serverA(), serverB()])
+        .then(() => {
+            print("out4",
+                "Deployment completed for all servers");
+        })
+        .catch(error => {
+            print("out4", "Deployment error: " + error);
+        });
+
+    Promise.race([serverA(), serverB()])
+        .then(result => {
+            print("out4", "Fastest response: " + result);
+        })
+        .catch(error => {
+            print("out4", "Race error: " + error);
+        });
+}
+
+
+// =====================================
+// Q5. CALLBACK HELL AND ASYNC/AWAIT
+// =====================================
+
+function design(callback) {
+    setTimeout(() => {
+        print("out5", "Design completed");
+        callback();
+    }, 1000);
+}
+
+function build(callback) {
+    setTimeout(() => {
+        print("out5", "Build completed");
+        callback();
+    }, 1000);
+}
+
+function test(callback) {
+    setTimeout(() => {
+        print("out5", "Testing completed");
+        callback();
+    }, 1000);
+}
+
+function deploy(callback) {
+    setTimeout(() => {
+        print("out5", "Deployment completed");
+        callback();
+    }, 1000);
+}
+
+function celebrate(callback) {
+    setTimeout(() => {
+        print("out5", "Celebration time!");
+        callback();
+    }, 1000);
+}
+
+async function runQ5() {
+    clearOutput("out5");
+
+    print("out5", "Callback Hell Version:");
+
+    // Nested callbacks
+    await new Promise(resolve => {
+        design(() => {
+            build(() => {
+                test(() => {
+                    deploy(() => {
+                        celebrate(() => {
+                            print("out5",
+                                "Callback pipeline completed");
+                            resolve();
+                        });
+                    });
+                });
+            });
+        });
+    });
+
+    print("out5", "\nAsync/Await Version:");
+
+    // Async/await provides a cleaner sequential flow.
+    await wait(1000);
+    print("out5", "Design completed");
+
+    await wait(1000);
+    print("out5", "Build completed");
+
+    await wait(1000);
+    print("out5", "Testing completed");
+
+    await wait(1000);
+    print("out5", "Deployment completed");
+
+    await wait(1000);
+    print("out5", "Celebration time!");
+
+    print("out5", "Async/Await pipeline completed");
+}
+
+
+// =====================================
+// Q6. FETCH PRODUCT DATA
+// =====================================
+
+async function runQ6() {
+    clearOutput("out6");
+
+    print("out6", "Loading products...");
+
+    try {
+
+        const response = await fetch(
+            "https://fakestoreapi.com/products"
+        );
+
+        if (!response.ok) {
+            throw new Error("API request failed");
+        }
+
+        const products = await response.json();
+
+        products.forEach(product => {
+
+            print("out6", "Product: " + product.title);
+            print("out6", "Price: $" + product.price);
+            print("out6", "Image: " + product.image);
+            print("out6", "--------------------------");
+
+        });
+
+    } catch (error) {
+
+        clearOutput("out6");
+
+        print("out6",
+            "Failed to load products. Please try again.");
+
+    }
+}
+
+
+// =====================================
+// Q7. PROMISE.ALLSETTLED
+// =====================================
+
+function loadProfile() {
+    return new Promise((resolve, reject) => {
+        setTimeout(() => {
+            if (Math.random() < 0.3) {
+                reject("Profile failed");
+            } else {
+                resolve("Profile Loaded");
+            }
+        }, 2000);
+    });
+}
+
+function loadPosts() {
+    return new Promise((resolve, reject) => {
+        setTimeout(() => {
+            if (Math.random() < 0.3) {
+                reject("Posts failed");
+            } else {
+                resolve("Posts Loaded");
+            }
+        }, 1500);
+    });
+}
+
+function loadMessages() {
+    return new Promise((resolve, reject) => {
+        setTimeout(() => {
+            if (Math.random() < 0.3) {
+                reject("Messages failed");
+            } else {
+                resolve("Messages Loaded");
+            }
+        }, 1000);
+    });
+}
+
+async function runQ7() {
+    clearOutput("out7");
+
+    let startTime = Date.now();
+
+    const results = await Promise.allSettled([
+        loadProfile(),
+        loadPosts(),
+        loadMessages()
+    ]);
+
+    const names = ["Profile", "Posts", "Messages"];
+
+    results.forEach((result, index) => {
+
+        if (result.status === "fulfilled") {
+            print("out7",
+                names[index] + " Success: " + result.value);
+        } else {
+            print("out7",
+                names[index] + " Failed: " + result.reason);
+        }
+
+    });
+
+    let totalTime = Date.now() - startTime;
+
+    print("out7", "Total time: " + totalTime + " ms");
+}
+
+
+// =====================================
+// Q8. ORDER PROCESSING WITH RETRY
+// =====================================
+
+function submitOrder() {
+    return new Promise((resolve, reject) => {
+
+        setTimeout(() => {
+
+            if (Math.random() < 0.5) {
+                reject("Order submission failed");
+            } else {
+                resolve("Order submitted");
+            }
+
+        }, 700);
+
+    });
+}
+
+async function runQ8() {
+    clearOutput("out8");
+
+    for (let i = 1; i <= 3; i++) {
+
+        try {
+
+            await submitOrder();
+
+            print("out8", `Attempt ${i}: Success`);
+
+            return;
+
+        } catch (error) {
+
+            print("out8", `Attempt ${i}: Failed`);
+
+        }
+
+    }
+
+    print("out8", "Order could not be processed");
+}
+
+
+// =====================================
+// Q9. DEBUGGING THE EVENT LOOP
+// =====================================
+
+function runQ9() {
+    clearOutput("out9");
+
+    print("out9", "Script start");
+
+    setTimeout(() => {
+        print("out9", "Timeout callback");
+    }, 0);
+
+    Promise.resolve().then(() => {
+        print("out9", "Promise callback");
+    });
+
+    print("out9", "Script end");
+
+    // Expected output:
+    // Script start
+    // Script end
+    // Promise callback
+    // Timeout callback
+}
+
+
+// =====================================
+// Q10. FOOD DELIVERY PIPELINE
+// =====================================
+
+function deliveryStep(message) {
+    return new Promise((resolve, reject) => {
+
+        let time = 1000 + Math.random() * 1000;
+
+        setTimeout(() => {
+
+            if (Math.random() < 0.15) {
+                reject("Step failed");
+            } else {
+                print("out10", message);
+                resolve();
+            }
+
+        }, time);
+
+    });
+}
+
+async function runQ10() {
+    clearOutput("out10");
+
+    print("out10", "Start Pipeline");
+
+    try {
+
+        await deliveryStep("Step 1: Order taken");
+
+        await deliveryStep("Step 2: Food prepared");
+
+        await deliveryStep("Step 3: Package ready");
+
+        await deliveryStep("Step 4: Out for delivery");
+
+        await deliveryStep("Delivery completed!");
+
+    } catch (error) {
+
+        print("out10", "Pipeline failed!");
+
+    }
+}
+
+
+// =====================================
+// RUN ALL QUESTIONS
+// =====================================
+
+async function runAll() {
+
+    runQ1();
+    runQ2();
+    runQ3();
+    runQ4();
+
+    runQ5();
+    runQ6();
+    runQ7();
+    runQ8();
+    runQ9();
+    runQ10();
+
+}
+
+</script>
+
+</body>
+</html>
