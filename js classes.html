@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JavaScript Assignment 4 - Complete Solution</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, sans-serif; background: #f3f5f9; color: #202633; line-height: 1.5; }
+  header { background: #172554; color: white; padding: 28px 18px; text-align: center; }
+  header h1 { margin: 0 0 6px; }
+  main { max-width: 1050px; margin: 24px auto; padding: 0 16px 40px; }
+  section { background: white; margin: 18px 0; padding: 22px; border-radius: 12px; box-shadow: 0 3px 14px #17255412; }
+  h2 { margin: 0 0 14px; color: #1e3a8a; font-size: 21px; }
+  h3 { margin: 16px 0 8px; font-size: 16px; }
+  p.note { color: #596579; margin-top: -6px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  label { display: block; font-weight: 600; margin: 9px 0 4px; }
+  input, select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 7px; font: inherit; }
+  input:focus, select:focus { outline: 2px solid #bfdbfe; border-color: #3b82f6; }
+  button { background: #2563eb; color: white; border: 0; padding: 10px 15px; border-radius: 7px; cursor: pointer; margin: 10px 6px 0 0; font: inherit; }
+  button:hover { background: #1d4ed8; }
+  .secondary { background: #475569; }
+  .result { background: #f8fafc; border: 1px solid #e2e8f0; padding: 12px; border-radius: 7px; margin-top: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .error { color: #b91c1c; font-size: 13px; min-height: 18px; }
+  .success { color: #15803d; font-weight: 600; }
+  .invalid { border: 2px solid #dc2626 !important; }
+  .valid { border: 2px solid #16a34a !important; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  th, td { border: 1px solid #e2e8f0; text-align: left; padding: 9px; }
+  th { background: #eff6ff; }
+  footer { text-align: center; color: #64748b; padding: 15px; }
+  @media (max-width: 600px) { section { padding: 16px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>JavaScript Assignment 4</h1>
+  <div>Complete solution — Classes, Objects, Forms, RegExp and DOM</div>
+</header>
+<main>
+
+<section>
+<h2>Q1. E-Commerce Product Manager (Classes + Objects)</h2>
+<p class="note">Create products, apply a 10% discount and filter products priced above ₹1,000.</p>
+<div id="productList" class="result"></div>
+<button onclick="showExpensiveProducts()">Show products above ₹1,000</button>
+<button class="secondary" onclick="showAllProducts()">Show all products</button>
+<div id="productOutput" class="result" aria-live="polite"></div>
+</section>
+
+<section>
+<h2>Q2. Student Form Validator (Forms + RegExp)</h2>
+<form id="studentForm" novalidate>
+<div class="grid">
+  <div><label for="studentName">Name</label><input id="studentName" type="text"><div id="studentNameError" class="error"></div></div>
+  <div><label for="studentEmail">Email</label><input id="studentEmail" type="text"><div id="studentEmailError" class="error"></div></div>
+  <div><label for="studentPhone">Phone</label><input id="studentPhone" type="text"><div id="studentPhoneError" class="error"></div></div>
+  <div><label for="studentPassword">Password</label><input id="studentPassword" type="password"><div id="studentPasswordError" class="error"></div></div>
+</div>
+<button type="submit">Register Student</button>
+</form>
+<div id="studentResult" class="result" aria-live="polite"></div>
+</section>
+
+<section>
+<h2>Q3. Library Management System (Classes + Objects)</h2>
+<p class="note">Search for a book by ISBN to issue it. You can also return an issued book.</p>
+<div id="bookList" class="result"></div>
+<label for="bookISBN">Book ISBN</label><input id="bookISBN" type="text" placeholder="Enter ISBN">
+<button onclick="issueSelectedBook()">Issue Book</button>
+<button class="secondary" onclick="returnSelectedBook()">Return Book</button>
+<div id="bookOutput" class="result" aria-live="polite"></div>
+</section>
+
+<section>
+<h2>Q4. Custom Form Builder (Forms + Classes)</h2>
+<p class="note">The form is generated dynamically from an array of field objects. Submit to view values as an object.</p>
+<div id="generatedFormContainer"></div>
+<div id="dynamicFormOutput" class="result" aria-live="polite"></div>
+</section>
+
+<section>
+<h2>Q5. Movie Ticket Booking (Objects + RegExp)</h2>
+<form id="movieForm" novalidate>
+<div class="grid">
+  <div><label for="movieName">Name</label><input id="movieName" type="text"><div id="movieNameError" class="error"></div></div>
+  <div><label for="movieEmail">Email</label><input id="movieEmail" type="text"><div id="movieEmailError" class="error"></div></div>
+  <div><label for="movieSeats">Seats (1–10)</label><input id="movieSeats" type="number" min="1" max="10"><div id="movieSeatsError" class="error"></div></div>
+</div>
+<button type="submit">Book Tickets</button>
+</form>
+<div id="movieTicket" class="result" aria-live="polite"></div>
+</section>
+
+<section>
+<h2>Q6. Employee Management System (Classes + Object Methods)</h2>
+<p class="note">Annual salary = monthly salary × 12. A 10% bonus is applied to each employee's monthly salary.</p>
+<div id="employeeTable"></div>
+<div id="employeeTotal" class="result"></div>
+</section>
+
+<section>
+<h2>Q7. Login Form Validation using RegExp</h2>
+<form id="loginForm" novalidate>
+<div class="grid">
+  <div><label for="loginUsername">Username</label><input id="loginUsername" type="text"><div id="loginUsernameError" class="error"></div></div>
+  <div><label for="loginPassword">Password</label><input id="loginPassword" type="password"><div id="loginPasswordError" class="error"></div></div>
+</div>
+<button type="submit">Login</button>
+</form>
+<div id="loginResult" class="result" aria-live="polite"></div>
+</section>
+
+<section>
+<h2>Q8. Dynamic Object Updater</h2>
+<p class="note">Edit the starting user's name, email and age. The JavaScript object is updated when you submit.</p>
+<form id="userUpdateForm">
+<div class="grid">
+  <div><label for="editName">Name</label><input id="editName" type="text" value="John" required></div>
+  <div><label for="editEmail">Email</label><input id="editEmail" type="email" value="john@mail.com" required></div>
+  <div><label for="editAge">Age</label><input id="editAge" type="number" value="21" min="1" required></div>
+</div>
+<button type="submit">Update User</button>
+</form>
+<div id="userOutput" class="result"></div>
+</section>
+
+<section>
+<h2>Q9. Shopping Cart Total (Classes + RegExp for Coupon)</h2>
+<div id="cartItems"></div>
+<div id="cartTotal" class="result"></div>
+<label for="couponCode">Coupon code (example: DISC10 or SAVE20)</label>
+<input id="couponCode" type="text" placeholder="Enter coupon code">
+<button onclick="applyCoupon()">Apply Coupon</button>
+<div id="couponOutput" class="result" aria-live="polite"></div>
+</section>
+
+</main>
+<footer>JavaScript Assignment 4 — Run this file in any modern web browser.</footer>
+
+<script>
+// Q1. Product class and product objects
+class Product {
+  constructor(id, name, price, category) {
+    this.id = id;
+    this.name = name;
+    this.price = price;
+    this.category = category;
+  }
+  applyDiscount(percent) {
+    this.price = this.price - (this.price * percent / 100);
+  }
+  getDetails() {
+    return `ID: ${this.id} | ${this.name} | Category: ${this.category} | Price: ₹${this.price.toFixed(2)}`;
+  }
+}
+const products = [
+  new Product(1, "Keyboard", 850, "Electronics"),
+  new Product(2, "Headphones", 1500, "Electronics"),
+  new Product(3, "Backpack", 1200, "Accessories"),
+  new Product(4, "Notebook", 120, "Stationery")
+];
+products[1].applyDiscount(10);
+document.getElementById("productList").textContent = products.map(p => p.getDetails()).join("\n");
+function showAllProducts() {
+  document.getElementById("productOutput").textContent = products.map(p => p.getDetails()).join("\n");
+}
+function showExpensiveProducts() {
+  const expensive = products.filter(product => product.price > 1000);
+  document.getElementById("productOutput").textContent =
+    expensive.length ? expensive.map(p => p.getDetails()).join("\n") : "No products above ₹1,000.";
+}
+showAllProducts();
+
+// Shared validation helper for Q2 and Q5
+function setValidation(inputId, errorId, isValid, message) {
+  const input = document.getElementById(inputId);
+  input.classList.toggle("valid", isValid);
+  input.classList.toggle("invalid", !isValid);
+  document.getElementById(errorId).textContent = isValid ? "" : message;
+}
+
+// Q2. Student registration validation
+document.getElementById("studentForm").addEventListener("submit", function(event) {
+  event.preventDefault();
+  const name = document.getElementById("studentName").value.trim();
+  const email = document.getElementById("studentEmail").value.trim();
+  const phone = document.getElementById("studentPhone").value.trim();
+  const password = document.getElementById("studentPassword").value;
+  const checks = [
+    [/^[A-Za-z]+(?:\s+[A-Za-z]+)*$/.test(name), "studentName", "studentNameError", "Name must contain alphabets only."],
+    [/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email), "studentEmail", "studentEmailError", "Enter a valid email address."],
+    [/^\d{10}$/.test(phone), "studentPhone", "studentPhoneError", "Phone must contain exactly 10 digits."],
+    [/^(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/.test(password), "studentPassword", "studentPasswordError", "Password needs an uppercase letter, a number and a special character."]
+  ];
+  checks.forEach(([valid, inputId, errorId, message]) => setValidation(inputId, errorId, valid, message));
+  const output = document.getElementById("studentResult");
+  if (checks.every(check => check[0])) {
+    output.textContent = "Registration successful for " + name + ".";
+    output.className = "result success";
+  } else {
+    output.textContent = "Please correct the highlighted fields.";
+    output.className = "result";
+  }
+});
+
+// Q3. Library Book class
+class Book {
+  constructor(title, author, isbn, isIssued = false) {
+    this.title = title;
+    this.author = author;
+    this.isbn = isbn;
+    this.isIssued = isIssued;
+  }
+  issueBook() {
+    if (this.isIssued) return false;
+    this.isIssued = true;
+    return true;
+  }
+  returnBook() {
+    if (!this.isIssued) return false;
+    this.isIssued = false;
+    return true;
+  }
+}
+const books = [
+  new Book("The Alchemist", "Paulo Coelho", "ISBN101"),
+  new Book("Wings of Fire", "A. P. J. Abdul Kalam", "ISBN102"),
+  new Book("1984", "George Orwell", "ISBN103", true),
+  new Book("Atomic Habits", "James Clear", "ISBN104")
+];
+function renderBooks() {
+  const available = books.filter(book => !book.isIssued);
+  document.getElementById("bookList").textContent = "Available books:\n" +
+    (available.length ? available.map(b => `${b.title} by ${b.author} (ISBN: ${b.isbn})`).join("\n") : "No books available.");
+}
+function findBook() {
+  const isbn = document.getElementById("bookISBN").value.trim();
+  return books.find(book => book.isbn.toLowerCase() === isbn.toLowerCase());
+}
+function issueSelectedBook() {
+  const book = findBook();
+  let message;
+  if (!book) message = "Book not found. Check the ISBN.";
+  else if (book.issueBook()) message = `You have issued "${book.title}".`;
+  else message = "This book is already issued.";
+  document.getElementById("bookOutput").textContent = message;
+  renderBooks();
+}
+function returnSelectedBook() {
+  const book = findBook();
+  let message;
+  if (!book) message = "Book not found. Check the ISBN.";
+  else if (book.returnBook()) message = `You have returned "${book.title}".`;
+  else message = "This book was not issued.";
+  document.getElementById("bookOutput").textContent = message;
+  renderBooks();
+}
+renderBooks();
+
+// Q4. Dynamic FormBuilder class
+class FormBuilder {
+  constructor(fields, containerId) {
+    this.fields = fields;
+    this.container = document.getElementById(containerId);
+  }
+  createForm() {
+    let formHTML = '<form id="customGeneratedForm">';
+    this.fields.forEach((field, index) => {
+      formHTML += `<label for="customField${index}">${field.label}</label>`;
+      formHTML += `<input id="customField${index}" name="${field.name}" type="${field.type}" required>`;
+    });
+    formHTML += '<button type="submit">Submit</button></form>';
+    this.container.innerHTML = formHTML;
+    document.getElementById("customGeneratedForm").addEventListener("submit", event => {
+      event.preventDefault();
+      document.getElementById("dynamicFormOutput").textContent =
+        JSON.stringify(this.getFormData(), null, 2);
+    });
+  }
+  getFormData() {
+    const data = {};
+    this.fields.forEach((field, index) => {
+      data[field.name] = document.getElementById(`customField${index}`).value;
+    });
+    return data;
+  }
+}
+const formFields = [
+  { type: "text", label: "Username", name: "username" },
+  { type: "email", label: "Email", name: "email" },
+  { type: "number", label: "Age", name: "age" }
+];
+new FormBuilder(formFields, "generatedFormContainer").createForm();
+
+// Q5. Movie ticket booking
+document.getElementById("movieForm").addEventListener("submit", function(event) {
+  event.preventDefault();
+  const name = document.getElementById("movieName").value.trim();
+  const email = document.getElementById("movieEmail").value.trim();
+  const seatsText = document.getElementById("movieSeats").value.trim();
+  const seats = Number(seatsText);
+  const checks = [
+    [/^[A-Za-z]+(?:\s+[A-Za-z]+)*$/.test(name), "movieName", "movieNameError", "Name must contain alphabets only."],
+    [/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email), "movieEmail", "movieEmailError", "Enter a valid email address."],
+    [/^(?:[1-9]|10)$/.test(seatsText) && Number.isInteger(seats), "movieSeats", "movieSeatsError", "Enter a whole number from 1 to 10."]
+  ];
+  checks.forEach(([valid, inputId, errorId, message]) => setValidation(inputId, errorId, valid, message));
+  const ticket = document.getElementById("movieTicket");
+  if (checks.every(check => check[0])) {
+    const booking = { name, email, seats };
+    ticket.textContent = "Booking confirmed!\n" + JSON.stringify(booking, null, 2);
+    ticket.className = "result success";
+  } else {
+    ticket.textContent = "Booking not completed. Please fix the errors.";
+    ticket.className = "result";
+  }
+});
+
+// Q6. Employee class, five employees, annual payout using reduce()
+class Employee {
+  constructor(id, name, department, salary) {
+    this.id = id;
+    this.name = name;
+    this.department = department;
+    this.salary = salary; // monthly salary
+  }
+  applyBonus(percent) {
+    this.salary += this.salary * percent / 100;
+  }
+  getAnnualSalary() {
+    return this.salary * 12;
+  }
+}
+const employees = [
+  new Employee(1, "Aarav", "IT", 40000),
+  new Employee(2, "Diya", "HR", 35000),
+  new Employee(3, "Kabir", "Sales", 30000),
+  new Employee(4, "Meera", "IT", 45000),
+  new Employee(5, "Rohan", "Finance", 38000)
+];
+employees.forEach(employee => employee.applyBonus(10));
+document.getElementById("employeeTable").innerHTML =
+  "<table><thead><tr><th>ID</th><th>Name</th><th>Department</th><th>Monthly Salary after Bonus</th><th>Annual Salary</th></tr></thead><tbody>" +
+  employees.map(e => `<tr><td>${e.id}</td><td>${e.name}</td><td>${e.department}</td><td>₹${e.salary.toFixed(2)}</td><td>₹${e.getAnnualSalary().toFixed(2)}</td></tr>`).join("") +
+  "</tbody></table>";
+const totalAnnualPayout = employees.reduce((total, employee) => total + employee.getAnnualSalary(), 0);
+document.getElementById("employeeTotal").textContent = "Total annual company payout: ₹" + totalAnnualPayout.toFixed(2);
+
+// Q7. Login form validation
+document.getElementById("loginForm").addEventListener("submit", function(event) {
+  event.preventDefault();
+  const username = document.getElementById("loginUsername").value.trim();
+  const password = document.getElementById("loginPassword").value;
+  const usernameValid = /^.{5,}$/.test(username);
+  const passwordRules = [
+    [/.{8,}/, "at least 8 characters"],
+    [/[0-9]/, "at least one number"],
+    [/[A-Z]/, "at least one uppercase letter"],
+    [/[a-z]/, "at least one lowercase letter"],
+    [/[^A-Za-z0-9]/, "at least one special character"]
+  ];
+  const passwordErrors = passwordRules.filter(([regex]) => !regex.test(password)).map(([, message]) => message);
+  setValidation("loginUsername", "loginUsernameError", usernameValid, "Username must be at least 5 characters.");
+  setValidation("loginPassword", "loginPasswordError", passwordErrors.length === 0,
+    passwordErrors.length ? "Password needs " + passwordErrors.join(", ") + "." : "");
+  const output = document.getElementById("loginResult");
+  if (usernameValid && passwordErrors.length === 0) {
+    output.textContent = "Validation successful. Login form is valid.";
+    output.className = "result success";
+  } else {
+    output.textContent = "Please correct the errors above.";
+    output.className = "result";
+  }
+});
+
+// Q8. Update user object and display it in the DOM
+let user = { name: "John", email: "john@mail.com", age: 21 };
+function displayUser() {
+  document.getElementById("userOutput").textContent = JSON.stringify(user, null, 2);
+}
+displayUser();
+document.getElementById("userUpdateForm").addEventListener("submit", function(event) {
+  event.preventDefault();
+  user.name = document.getElementById("editName").value.trim();
+  user.email = document.getElementById("editEmail").value.trim();
+  user.age = Number(document.getElementById("editAge").value);
+  displayUser();
+});
+
+// Q9. Shopping Cart class and coupon validation
+class Cart {
+  constructor() {
+    this.items = [];
+    this.discountPercent = 0;
+  }
+  addItem(name, price, quantity) {
+    this.items.push({ name, price, quantity });
+  }
+  getTotal() {
+    return this.items.reduce((total, item) => total + item.price * item.quantity, 0);
+  }
+  applyCoupon(code) {
+    const match = /^(DISC|SAVE)(10|20)$/.exec(code.trim().toUpperCase());
+    if (!match) return false;
+    this.discountPercent = Number(match[2]);
+    return true;
+  }
+  getFinalTotal() {
+    return this.getTotal() * (1 - this.discountPercent / 100);
+  }
+}
+const cart = new Cart();
+cart.addItem("T-shirt", 500, 2);
+cart.addItem("Shoes", 1500, 1);
+cart.addItem("Cap", 300, 1);
+document.getElementById("cartItems").innerHTML =
+  "<table><thead><tr><th>Item</th><th>Price</th><th>Quantity</th><th>Subtotal</th></tr></thead><tbody>" +
+  cart.items.map(item => `<tr><td>${item.name}</td><td>₹${item.price}</td><td>${item.quantity}</td><td>₹${item.price * item.quantity}</td></tr>`).join("") +
+  "</tbody></table>";
+document.getElementById("cartTotal").textContent = "Cart total: ₹" + cart.getTotal().toFixed(2);
+function applyCoupon() {
+  const code = document.getElementById("couponCode").value;
+  const output = document.getElementById("couponOutput");
+  if (cart.applyCoupon(code)) {
+    output.textContent = `Coupon applied: ${cart.discountPercent}% discount\nOriginal total: ₹${cart.getTotal().toFixed(2)}\nFinal total: ₹${cart.getFinalTotal().toFixed(2)}`;
+    output.className = "result success";
+  } else {
+    cart.discountPercent = 0;
+    output.textContent = "Invalid coupon. Use DISC10, DISC20, SAVE10 or SAVE20.";
+    output.className = "result";
+  }
+}
+</script>
+</body>
+</html>
